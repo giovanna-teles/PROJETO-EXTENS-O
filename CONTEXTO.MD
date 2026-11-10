@@ -4,7 +4,7 @@ Você é um engenheiro de software sênior. Vamos construir um sistema do zero, 
 
 ## 1. VISÃO GERAL
 - Nome do sistema: Elicibelts
-- Problema que resolve: Sistema único de gestão de vendas de correrias de maquinario,  e financeiro da empresa + API  que conecta com os correiros para geração de etiqueta para envio, calculo do frete
+- Problema que resolve: Sistema único de gestão de vendas de correias de maquinario,  e financeiro da empresa + API  que conecta com os correiros para geração de etiqueta para envio, calculo do frete
 - Quem usa (perfis de usuário): Administrador
 - Quantos usuários / volume esperado: 1
 
