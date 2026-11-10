@@ -17,6 +17,8 @@ dependencies = [
     "cryptography>=44",
     "email-validator>=2.2",
     "httpx>=0.28",
+    "pillow>=11.0",
+    "python-multipart>=0.0.20",
 ]
 
 [dependency-groups]
@@ -51,7 +53,7 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "testes/**" = ["S101", "PLR2004", "S105", "S106"]  # assert e valores literais são normais em testes
 "app/compartilhado/validadores.py" = ["PLR2004"]  # tamanhos fixos de documentos (CPF=11, CNPJ=14...)
-"scripts/**" = ["T201"]  # scripts de terminal usam print
+"scripts/**" = ["T201", "PLR2004"]  # scripts de terminal usam print; dados de demonstração
 
 [tool.ruff.format]
 quote-style = "double"

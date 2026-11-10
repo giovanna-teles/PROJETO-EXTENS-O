@@ -9,11 +9,15 @@ from contextlib import asynccontextmanager
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app import __version__
 from app.modulos.auditoria.rotas import roteador as roteador_auditoria
 from app.modulos.autenticacao.rotas import roteador as roteador_autenticacao
+from app.modulos.catalogo.rotas import roteador as roteador_catalogo
+from app.modulos.catalogo.rotas_admin import roteador as roteador_admin_catalogo
 from app.modulos.cep.rotas import roteador as roteador_cep
+from app.modulos.estoque.rotas_admin import roteador as roteador_admin_estoque
 from app.modulos.saude.rotas import roteador as roteador_saude
 from app.modulos.usuarios.rotas import roteador as roteador_minha_conta
 from app.modulos.usuarios.rotas_admin import roteador as roteador_admin_clientes
@@ -73,11 +77,19 @@ def criar_app(config: Configuracoes | None = None) -> FastAPI:
         roteador_autenticacao,
         roteador_minha_conta,
         roteador_cep,
+        roteador_catalogo,
         roteador_admin_clientes,
+        roteador_admin_catalogo,
+        roteador_admin_estoque,
         roteador_auditoria,
     ):
         api_v1.include_router(roteador)
     app.include_router(api_v1)
+
+    # Fotos dos produtos (já processadas e com nome aleatório — ver catalogo/imagens.py).
+    pasta_fotos = config.pasta_imagens / "produtos"
+    pasta_fotos.mkdir(parents=True, exist_ok=True)
+    app.mount("/imagens/produtos", StaticFiles(directory=pasta_fotos), name="imagens_produtos")
 
     # Deve ser o último: captura todas as rotas que não são da API.
     montar_spa(app, config.caminho_frontend_dist)

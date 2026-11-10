@@ -6,15 +6,22 @@ deve importar aqui o seu `modelos.py`.
 
 from app.modulos.auditoria.modelos import LogAuditoria
 from app.modulos.autenticacao.modelos import Sessao, TokenUsoUnico
+from app.modulos.catalogo.modelos import Categoria, ImagemProduto, Marca, Produto
+from app.modulos.estoque.modelos import MovimentacaoEstoque
 from app.modulos.sistema.modelos import Sequencia
 from app.modulos.usuarios.modelos import Consentimento, Endereco, Usuario
 from app.nucleo.banco import Base
 
 __all__ = [
     "Base",
+    "Categoria",
     "Consentimento",
     "Endereco",
+    "ImagemProduto",
     "LogAuditoria",
+    "Marca",
+    "MovimentacaoEstoque",
+    "Produto",
     "Sequencia",
     "Sessao",
     "TokenUsoUnico",

@@ -16,4 +16,8 @@ if ($LASTEXITCODE -ne 0) { exit 1 }
 python -m uv run python -m scripts.criar_admin --nome "Administrador E2E" --email "admin@elicibelts.com.br" --arquivo-saida (Join-Path $dados 'admin.json')
 if ($LASTEXITCODE -ne 0) { exit 1 }
 
+# Catalogo de demonstracao (categorias, marcas, produtos e estoque inicial).
+python -m uv run python -m scripts.popular_dados_demo
+if ($LASTEXITCODE -ne 0) { exit 1 }
+
 python -m uv run uvicorn app.main:app --host 127.0.0.1 --port $env:PORTA_E2E

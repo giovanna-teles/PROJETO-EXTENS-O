@@ -64,6 +64,10 @@ class Configuracoes(BaseSettings):
     argon2_memoria_kib: int = 65536
     argon2_paralelismo: int = 4
 
+    # ---- Arquivos enviados (fotos de produtos)
+    pasta_imagens: Path = RAIZ_PROJETO / "dados" / "imagens"
+    tamanho_maximo_imagem_mb: int = 5
+
     # ---- Integrações (adaptadores — ADR-06)
     provedor_email: Literal["console"] = "console"
     pasta_emails: Path = RAIZ_PROJETO / "dados" / "emails"

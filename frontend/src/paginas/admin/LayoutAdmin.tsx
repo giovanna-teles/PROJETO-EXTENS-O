@@ -2,6 +2,10 @@ import { NavLink, Outlet } from "react-router";
 
 const ITENS = [
   { para: "/admin", rotulo: "Painel", fim: true },
+  { para: "/admin/produtos", rotulo: "Produtos", fim: false },
+  { para: "/admin/estoque", rotulo: "Estoque", fim: false },
+  { para: "/admin/categorias", rotulo: "Categorias", fim: false },
+  { para: "/admin/marcas", rotulo: "Marcas", fim: false },
   { para: "/admin/clientes", rotulo: "Clientes", fim: false },
   { para: "/admin/auditoria", rotulo: "Auditoria", fim: false },
 ] as const;

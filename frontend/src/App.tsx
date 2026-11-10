@@ -4,7 +4,11 @@ import { LayoutPrincipal } from "./componentes/layout/LayoutPrincipal";
 import { LayoutAdmin } from "./paginas/admin/LayoutAdmin";
 import { PaginaAuditoria } from "./paginas/admin/PaginaAuditoria";
 import { PaginaClienteDetalhe } from "./paginas/admin/PaginaClienteDetalhe";
+import { PaginaCategorias, PaginaMarcas } from "./paginas/admin/PaginaCategorias";
 import { PaginaClientes } from "./paginas/admin/PaginaClientes";
+import { PaginaEstoque } from "./paginas/admin/PaginaEstoque";
+import { PaginaProdutoEdicao } from "./paginas/admin/PaginaProdutoEdicao";
+import { PaginaProdutos } from "./paginas/admin/PaginaProdutos";
 import { PaginaPainelAdmin } from "./paginas/admin/PaginaPainelAdmin";
 import { PaginaMinhaConta } from "./paginas/cliente/PaginaMinhaConta";
 import { SecaoDados } from "./paginas/cliente/SecaoDados";
@@ -13,13 +17,14 @@ import { SecaoPrivacidade } from "./paginas/cliente/SecaoPrivacidade";
 import { SecaoSeguranca } from "./paginas/cliente/SecaoSeguranca";
 import { PaginaCadastro } from "./paginas/publico/PaginaCadastro";
 import { PaginaConfirmarEmail } from "./paginas/publico/PaginaConfirmarEmail";
-import { PaginaEmConstrucao } from "./paginas/publico/PaginaEmConstrucao";
+import { PaginaCatalogo } from "./paginas/publico/PaginaCatalogo";
 import { PaginaEntrar } from "./paginas/publico/PaginaEntrar";
 import { PaginaEsqueciSenha } from "./paginas/publico/PaginaEsqueciSenha";
 import { PaginaInicial } from "./paginas/publico/PaginaInicial";
 import { PaginaNaoEncontrada } from "./paginas/publico/PaginaNaoEncontrada";
 import { PaginaRedefinirSenha } from "./paginas/publico/PaginaRedefinirSenha";
 import { PaginaPrivacidade, PaginaTermos } from "./paginas/publico/PaginasLegais";
+import { PaginaProduto } from "./paginas/publico/PaginaProduto";
 import { RotaProtegida } from "./rotas/RotaProtegida";
 
 export function App() {
@@ -27,8 +32,8 @@ export function App() {
     <Routes>
       <Route element={<LayoutPrincipal />}>
         <Route index element={<PaginaInicial />} />
-        {/* Telas das próximas etapas — substituídas conforme forem implementadas. */}
-        <Route path="catalogo" element={<PaginaEmConstrucao titulo="Catálogo" />} />
+        <Route path="catalogo" element={<PaginaCatalogo />} />
+        <Route path="produto/:slug" element={<PaginaProduto />} />
 
         <Route path="entrar" element={<PaginaEntrar />} />
         <Route path="cadastro" element={<PaginaCadastro />} />
@@ -61,6 +66,11 @@ export function App() {
           }
         >
           <Route index element={<PaginaPainelAdmin />} />
+          <Route path="produtos" element={<PaginaProdutos />} />
+          <Route path="produtos/:id" element={<PaginaProdutoEdicao />} />
+          <Route path="categorias" element={<PaginaCategorias />} />
+          <Route path="marcas" element={<PaginaMarcas />} />
+          <Route path="estoque" element={<PaginaEstoque />} />
           <Route path="clientes" element={<PaginaClientes />} />
           <Route path="clientes/:id" element={<PaginaClienteDetalhe />} />
           <Route path="auditoria" element={<PaginaAuditoria />} />

@@ -48,6 +48,7 @@ def config_teste(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Co
         "CAMINHO_FRONTEND_DIST": str(tmp_path / "dist_inexistente"),
         "CAMINHO_CHAVE_LOCAL": str(tmp_path / "chave.key"),
         "PASTA_EMAILS": str(tmp_path / "emails"),
+        "PASTA_IMAGENS": str(tmp_path / "imagens"),
         "PROVEDOR_CEP": "simulado",
         "URL_PUBLICA": "http://loja.teste",
         # Argon2 leve só nos testes (em produção os parâmetros são os da OWASP).

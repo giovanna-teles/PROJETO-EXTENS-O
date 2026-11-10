@@ -27,6 +27,8 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: [["list"], ["html", { open: "never", outputFolder: "relatorio" }]],
   globalSetup: "./configuracao-global.ts",
+  expect: { timeout: 10_000 },
+  timeout: 60_000, // testes que percorrem várias telas com verificação de acessibilidade
   use: {
     baseURL: URL_BASE,
     locale: "pt-BR",
@@ -57,12 +59,17 @@ export default defineConfig({
       CAMINHO_FRONTEND_DIST: path.join(raiz, "frontend", "dist"),
       CAMINHO_CHAVE_LOCAL: path.join(PASTA_DADOS, "chave.key"),
       PASTA_EMAILS: path.join(PASTA_DADOS, "emails"),
+      PASTA_IMAGENS: path.join(PASTA_DADOS, "imagens"),
       PROVEDOR_CEP: "simulado",
       URL_PUBLICA: URL_BASE,
       // Vários navegadores rodam em paralelo a partir do mesmo IP.
       LIMITE_CADASTROS_POR_MINUTO: "1000",
       LIMITE_TENTATIVAS_POR_MINUTO: "1000",
       ELICIBELTS_ADMIN_SENHA: "GestaoCorreias2026",
+      // Hash de senha leve SÓ nos testes: 4 navegadores fazem login ao mesmo tempo nesta máquina.
+      ARGON2_TEMPO: "1",
+      ARGON2_MEMORIA_KIB: "8192",
+      ARGON2_PARALELISMO: "1",
     },
   },
 });

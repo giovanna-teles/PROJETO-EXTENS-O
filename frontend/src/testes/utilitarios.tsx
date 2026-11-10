@@ -47,6 +47,8 @@ export function simularApi(rotas: Record<string, unknown>): Mock {
   const padrao: Record<string, unknown> = {
     "GET /saude": SAUDE_OK,
     "GET /auth/sessao": { usuario: null },
+    "GET /catalogo/vitrine": { destaques: [], promocoes: [], categorias: [] },
+    "GET /catalogo/filtros": { categorias: [], marcas: [], perfis: [] },
     ...rotas,
   };
   const simulado = vi.fn().mockImplementation((url: string, init?: RequestInit) => {

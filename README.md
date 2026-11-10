@@ -2,7 +2,7 @@
 
 Sistema de vendas online de correias para maquinário, com gestão de estoque, pedidos, envios, NF-e e financeiro.
 
-> **Status:** Etapa 2 (autenticação e clientes) concluída. Próxima: Etapa 3, catálogo e estoque.
+> **Status:** Etapa 3 (catálogo e estoque) concluída. Próxima: Etapa 4, carrinho, descontos e frete.
 
 ## Pré-requisitos (já instalados neste computador)
 | Ferramenta | Versão |
@@ -35,6 +35,14 @@ python -m uv run python -m scripts.criar_admin --nome "Seu Nome" --email voce@em
 3. Guarde os **8 códigos de recuperação** em local seguro. Cada um vale uma única vez, se você perder o celular.
 
 No login do admin, depois da senha, o sistema pede o código de 6 dígitos do aplicativo.
+
+### 2.1 Catálogo de demonstração (opcional)
+O comando abaixo cria 10 categorias, 8 marcas e 30 correias com ficha técnica e estoque inicial, para você testar a loja:
+```powershell
+cd backend
+python -m uv run python -m scripts.popular_dados_demo
+```
+Ele só roda com o catálogo vazio, então não duplica nem apaga nada. **Atenção:** os preços e estoques são fictícios. Os NCMs seguem a posição 4010.3x e precisam ser **conferidos pelo contador** antes do uso real.
 
 ### 3. Rodar o sistema
 ```powershell

@@ -57,7 +57,8 @@ export async function requisitar<T>(caminho: string, opcoes: RequestInit = {}): 
       ...opcoes,
       headers: {
         Accept: "application/json",
-        ...(opcoes.body ? { "Content-Type": "application/json" } : {}),
+        // FormData (envio de arquivos) define o próprio Content-Type com o "boundary".
+        ...(typeof opcoes.body === "string" ? { "Content-Type": "application/json" } : {}),
         ...(csrf ? { "X-CSRF-Token": csrf } : {}),
         ...opcoes.headers,
       },
@@ -98,6 +99,8 @@ export const api = {
   patch: <T>(caminho: string, corpo: unknown) =>
     requisitar<T>(caminho, { method: "PATCH", body: JSON.stringify(corpo) }),
   delete: <T>(caminho: string) => requisitar<T>(caminho, { method: "DELETE" }),
+  enviarFormulario: <T>(caminho: string, formulario: FormData) =>
+    requisitar<T>(caminho, { method: "POST", body: formulario }),
 };
 
 /** Monta a query string ignorando valores vazios. */
