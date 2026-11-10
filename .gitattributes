@@ -1,0 +1,8 @@
+# Fim de linha LF no repositório (padrão do projeto); scripts PowerShell em CRLF.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.webp binary
+*.woff binary
+*.woff2 binary

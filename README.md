@@ -1,0 +1,94 @@
+# Elicibelts
+
+Sistema de vendas online de correias para maquinário, com gestão de estoque, pedidos, envios, NF-e e financeiro.
+
+> **Status:** Etapa 1 (fundação técnica) concluída. Próxima: Etapa 2, autenticação e clientes.
+
+## Pré-requisitos (já instalados neste computador)
+| Ferramenta | Versão |
+|---|---|
+| Python | 3.12 |
+| Node.js | 24 LTS |
+| Git | 2.x |
+| uv (gerenciador Python) | instalado pelo `instalar.ps1` |
+
+## Como usar
+
+Todos os comandos rodam a partir da pasta do projeto, num terminal PowerShell.
+
+> Se o Windows bloquear a execução de scripts, use `powershell -ExecutionPolicy Bypass -File scripts\<script>.ps1`.
+
+### 1. Preparar o ambiente (uma vez)
+```powershell
+.\scripts\instalar.ps1
+```
+O script instala as dependências do back-end, do front-end e dos testes, além dos navegadores de teste. Também cria o banco `dados\elicibelts.db` e ativa as verificações automáticas no commit.
+
+### 2. Rodar o sistema
+```powershell
+.\scripts\iniciar.ps1                  # desenvolvimento: abre a API e o front-end em duas janelas
+.\scripts\iniciar.ps1 -Modo producao   # produção: compila e sobe tudo num único servidor
+```
+| Modo | Loja | Documentação da API |
+|---|---|---|
+| Desenvolvimento | http://localhost:5173 | http://localhost:8000/api/docs |
+| Produção | http://localhost:8000 | (desativada por segurança) |
+
+### 3. Testar tudo (OBRIGATÓRIO antes de cada entrega)
+```powershell
+.\scripts\testar_tudo.ps1
+```
+Executa, nesta ordem, e para na primeira falha:
+1. **Back-end:** formatação, lint, tipos, testes unitários e de integração (cobertura mínima de 80%).
+2. **Front-end:** formatação, lint (incluindo regras de acessibilidade), tipos, testes e build.
+3. **E2E:** o sistema real rodando no Chromium, Firefox, WebKit (Safari) e num celular, com verificação automática de acessibilidade WCAG 2.1 AA.
+4. **Segurança:** busca de vulnerabilidades conhecidas nas dependências.
+
+### Comandos individuais
+```powershell
+# Back-end (pasta backend)
+python -m uv run pytest                                  # testes
+python -m uv run alembic revision --autogenerate -m "x"  # nova migração
+python -m uv run alembic upgrade head                    # aplicar migrações
+
+# Front-end (pasta frontend)
+npm test          # testes
+npm run lint      # lint
+
+# E2E (pasta e2e) — exige "npm run build" no front-end antes
+npx playwright test
+npx playwright show-report relatorio                     # relatório visual
+```
+
+## Estrutura
+```
+backend/    API Python (FastAPI), banco (SQLAlchemy + Alembic) e testes (pytest)
+frontend/   Interface React + TypeScript + Tailwind, com testes (Vitest)
+e2e/        Testes de ponta a ponta (Playwright + axe)
+scripts/    instalar.ps1 · iniciar.ps1 · testar_tudo.ps1
+docs/       Documentação completa do projeto
+dados/      Banco SQLite (não versionado)
+```
+
+## Configuração
+Opcional: copie `.env.example` para `.env` e ajuste. Sem `.env`, o sistema usa padrões seguros de desenvolvimento. **Nunca** coloque senhas reais no `.env.example` ou no código.
+
+## Versionamento
+Git **local** (sem envio ao GitHub). Cada commit passa automaticamente por: lint, formatação, tipagem e detecção de senhas/chaves vazadas.
+
+## Documentação do projeto
+| Documento | Conteúdo |
+|---|---|
+| [00 — Termo de Abertura](docs/00-termo-de-abertura.md) | Objetivos, escopo, premissas, marcos |
+| [01 — Requisitos](docs/01-requisitos.md) | Requisitos funcionais, não funcionais, relatórios e e-mails |
+| [02 — Regras de Negócio](docs/02-regras-de-negocio.md) | Estoque, pedidos, descontos, CDC, pagamento, frete, NF-e, financeiro |
+| [03 — Arquitetura](docs/03-arquitetura.md) | Stack, decisões (ADRs), pastas, convenções, identidade visual |
+| [04 — Modelo de Dados](docs/04-modelo-de-dados.md) | Tabelas, campos, relacionamentos, integridade |
+| [05 — Segurança e LGPD](docs/05-seguranca-lgpd.md) | Ameaças, controles, auditoria, direitos do titular |
+| [06 — Padrões de Código](docs/06-padroes-de-codigo.md) | Lint, formatação, sempre/nunca fazer, Git |
+| [07 — Plano de Testes](docs/07-plano-de-testes.md) | Pirâmide, casos de regra, jornadas E2E, Definition of Done |
+| [08 — Backlog e Cronograma](docs/08-backlog-e-cronograma.md) | Etapas 0–11 e dependências externas |
+| [09 — Riscos e Pendências](docs/09-riscos-e-pendencias.md) | Matriz de riscos e decisões pendentes |
+
+## Stack
+Python 3.12 · FastAPI · SQLAlchemy 2 · SQLite (WAL) · Alembic · React 19 · React Router 7 · TypeScript · Vite · Tailwind CSS 4 · Playwright · pytest · Vitest

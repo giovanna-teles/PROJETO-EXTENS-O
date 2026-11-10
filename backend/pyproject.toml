@@ -1,0 +1,73 @@
+[project]
+name = "elicibelts"
+version = "0.1.0"
+description = "Elicibelts — loja virtual e gestão de vendas de correias para maquinário"
+readme = "../README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic-settings>=2.6",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "aiosqlite>=0.20",
+    "alembic>=1.14",
+    "structlog>=24.4",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "pytest-cov>=6.0",
+    "httpx>=0.28",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "pre-commit>=4.0",
+    "pip-audit>=2.7",
+]
+
+[tool.uv]
+package = false
+
+# ---------------------------------------------------------------- Ruff (lint + formatação)
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["migracoes/versions"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "S", "SIM", "N", "ASYNC", "PL", "RUF", "C4", "PT"]
+ignore = [
+    "RUF001", "RUF002", "RUF003",  # permite acentos em textos/comentários (código em PT-BR)
+    "PLR0913",                     # FastAPI usa muitos parâmetros injetados
+    "N818",                        # exceções usam o sufixo "Erro" (código em PT-BR), não "Error"
+]
+
+[tool.ruff.lint.per-file-ignores]
+"testes/**" = ["S101", "PLR2004", "S105", "S106"]  # assert e valores literais são normais em testes
+
+[tool.ruff.format]
+quote-style = "double"
+
+# ---------------------------------------------------------------- mypy (tipagem estática)
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+exclude = ["migracoes/versions/"]
+
+# ---------------------------------------------------------------- pytest + cobertura
+[tool.pytest.ini_options]
+testpaths = ["testes"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra --strict-markers"
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+skip_covered = true

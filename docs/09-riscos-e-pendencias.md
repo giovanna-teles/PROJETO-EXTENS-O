@@ -1,0 +1,33 @@
+# 09 — Riscos e Pendências
+
+## 1. Matriz de riscos
+| ID | Risco | Prob. | Impacto | Mitigação |
+|---|---|---|---|---|
+| **R-01** | **SQLite + computador pessoal não sustentarem 1.000 usuários simultâneos** em escrita intensa | Média | Alto | WAL, cache, transações curtas, teste de carga cedo (Etapa 4). Plano B pronto: trocar `DATABASE_URL` para PostgreSQL |
+| **R-02** | **Loja em computador pessoal não fica acessível a clientes na internet**: os clientes externos não alcançam `localhost`; se o PC desligar, a loja sai do ar | **Alta** | **Alto** | Para uso real, publicar via túnel seguro (ex.: Cloudflare Tunnel, gratuito, com HTTPS) ou migrar para nuvem. A arquitetura é portátil (sem dependência de Windows). **Decisão da PO necessária antes do go-live** |
+| R-03 | Perda de dados (disco, exclusão acidental) | Média | Alto | Backup automático diário + cópia externa recomendada (OneDrive/Google Drive/HD externo) |
+| R-04 | Ausência de contrato com os Correios impede gerar etiqueta pela API oficial | Certa | Médio | Agregador de frete (Melhor Envio) ou modo manual |
+| R-05 | NF-e depende de certificado A1, provedor e validação fiscal | Alta | Alto | Modo simulado + anexo manual de XML; acionar o contador cedo |
+| R-06 | Gateway de pagamento ainda não escolhido | Alta | Médio | Pix manual / transferência com confirmação do admin; adaptador pronto para o gateway |
+| R-07 | Regras fiscais/jurídicas (CDC para PJ, NCM, tributos) interpretadas de forma errada | Média | Alto | Marcadas como [PROP] e [LEI]; validação com contador/jurídico |
+| R-08 | Atributos de produto incompletos para algum tipo de correia | Média | Baixo | Campo `especificacoes_extras` (JSON) + revisão com o cliente (combinado) |
+| R-09 | Escopo crescer durante o projeto | Média | Médio | Mudanças entram no backlog e são priorizadas pela PO na aprovação de cada etapa |
+| R-10 | Computador desligado ou em suspensão interrompe jobs (expiração de pedidos, e-mails) | Média | Médio | Os jobs recuperam pendências ao iniciar; o script de inicialização configura início automático com o Windows |
+
+## 2. Pendências com a PO
+
+> Nenhuma bloqueia o início da Etapa 1.
+
+| # | Pendência | Bloqueia a partir de |
+|---|---|---|
+| P-01 | **Aprovar este kickoff** (principalmente as regras marcadas [PROP] em 02-regras-de-negocio.md) | Etapa 1 |
+| P-02 | Decisão sobre R-02: a loja será acessada só neste computador/rede local (demonstração/projeto de extensão) ou por clientes reais na internet? | Etapa 11 |
+| P-03 | Prazos de expiração de pedido não pago (proposto: Pix 30 min, cartão 30 min, boleto 3 dias úteis) | Etapa 5 |
+| P-04 | Aplicar a política do CDC também a clientes PJ? (proposto: sim) | Etapa 6 |
+| P-05 | Agregador de frete: Melhor Envio (recomendado) ou outro? | Etapa 4 |
+| P-06 | Gateway de pagamento | Etapa 5 |
+| P-07 | Provedor de NF-e + contador | Etapa 6 |
+| P-08 | Provedor de e-mail (SMTP) | Etapa 7 |
+| P-09 | Dados da empresa e CEP de origem | Etapa 4 |
+| P-10 | Encarregado de dados (DPO) para a Política de Privacidade | Etapa 11 |
+| P-11 | Logo | — |

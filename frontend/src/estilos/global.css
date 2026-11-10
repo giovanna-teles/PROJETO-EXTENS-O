@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+/*
+ * Identidade visual Elicibelts (doc 03 §7).
+ * Todas as combinações de texto foram escolhidas para contraste WCAG AA (>= 4.5:1).
+ *  - primaria-600 (#1E4FD8) sobre branco: 6.6:1
+ *  - sucesso-700 (#15803D) sobre branco: 5.0:1  (o verde #16A34A só é usado em ícones/fundos)
+ *  - secundaria (#F5B700) recebe SEMPRE texto escuro por cima
+ */
+@theme {
+  --color-primaria-50: #eef3fe;
+  --color-primaria-100: #d9e4fc;
+  --color-primaria-600: #1e4fd8;
+  --color-primaria-700: #163a9e;
+  --color-primaria-900: #0f2566;
+
+  --color-secundaria-100: #fff4cc;
+  --color-secundaria-400: #f5b700;
+  --color-secundaria-500: #d99f00;
+
+  --color-sucesso-100: #dcfce7;
+  --color-sucesso-500: #16a34a;
+  --color-sucesso-700: #15803d;
+
+  --color-perigo-700: #b91c1c;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-titulo: "Poppins", "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-slate-50 font-sans text-slate-900 antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-titulo;
+  }
+
+  /* Foco sempre visível para quem navega pelo teclado (WCAG 2.4.7). */
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-secundaria-400;
+  }
+
+  /* Respeita quem pediu menos animação no sistema operacional (WCAG 2.3.3). */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
