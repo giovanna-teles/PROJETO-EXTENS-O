@@ -12,6 +12,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
 
 import { App } from "./App";
+import { ProvedorSessao } from "./contexto/SessaoContexto";
 
 const raiz = document.getElementById("raiz");
 if (!raiz) {
@@ -21,7 +22,9 @@ if (!raiz) {
 createRoot(raiz).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <ProvedorSessao>
+        <App />
+      </ProvedorSessao>
     </BrowserRouter>
   </StrictMode>,
 );

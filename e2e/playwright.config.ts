@@ -4,13 +4,21 @@ import path from "node:path";
 /**
  * Testes E2E (sistêmicos) — obrigatórios antes de qualquer entrega (doc 07).
  *
- * Sobe o sistema REAL: FastAPI servindo o build do React, com um banco SQLite exclusivo
- * para os testes (e2e/.dados/e2e.db), nunca o banco de produção.
+ * Sobe o sistema REAL: FastAPI servindo o build do React, com banco SQLite exclusivo
+ * (e2e/.dados/e2e.db, recriado a cada execução) e integrações simuladas (CEP e e-mail).
  * Pré-requisito: `npm run build` no frontend (o script testar_tudo.ps1 já faz isso).
  */
 const PORTA = 8010;
+const URL_BASE = `http://127.0.0.1:${PORTA}`;
 const raiz = path.resolve(import.meta.dirname, "..");
-const bancoE2e = path.join(import.meta.dirname, ".dados", "e2e.db").replaceAll("\\", "/");
+const PASTA_DADOS = path.join(import.meta.dirname, ".dados");
+
+const navegadores = [
+  { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+  { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+  { name: "webkit", use: { ...devices["Desktop Safari"] } },
+  { name: "celular", use: { ...devices["Pixel 7"] } },
+];
 
 export default defineConfig({
   testDir: "./testes",
@@ -20,27 +28,41 @@ export default defineConfig({
   reporter: [["list"], ["html", { open: "never", outputFolder: "relatorio" }]],
   globalSetup: "./configuracao-global.ts",
   use: {
-    baseURL: `http://127.0.0.1:${PORTA}`,
+    baseURL: URL_BASE,
     locale: "pt-BR",
+    timezoneId: "America/Sao_Paulo",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
-    { name: "webkit", use: { ...devices["Desktop Safari"] } },
-    { name: "celular", use: { ...devices["Pixel 7"] } },
+    // Faz o login do administrador (com 2FA) uma vez e guarda a sessão para os demais testes.
+    {
+      name: "preparacao",
+      testMatch: /preparacao\.setup\.ts/,
+      use: devices["Desktop Chrome"],
+    },
+    ...navegadores.map((n) => ({ ...n, dependencies: ["preparacao"] })),
   ],
   webServer: {
-    command: `python -m uv run alembic upgrade head && python -m uv run uvicorn app.main:app --host 127.0.0.1 --port ${PORTA}`,
-    cwd: path.join(raiz, "backend"),
-    url: `http://127.0.0.1:${PORTA}/api/v1/saude`,
+    command:
+      "powershell -NoProfile -ExecutionPolicy Bypass -File iniciar-servidor.ps1",
+    cwd: import.meta.dirname,
+    url: `${URL_BASE}/api/v1/saude`,
     reuseExistingServer: false,
-    timeout: 120_000,
+    timeout: 180_000,
     env: {
+      PORTA_E2E: String(PORTA),
       AMBIENTE: "teste",
-      DATABASE_URL: `sqlite+aiosqlite:///${bancoE2e}`,
+      DATABASE_URL: `sqlite+aiosqlite:///${path.join(PASTA_DADOS, "e2e.db").replaceAll("\\", "/")}`,
       CAMINHO_FRONTEND_DIST: path.join(raiz, "frontend", "dist"),
+      CAMINHO_CHAVE_LOCAL: path.join(PASTA_DADOS, "chave.key"),
+      PASTA_EMAILS: path.join(PASTA_DADOS, "emails"),
+      PROVEDOR_CEP: "simulado",
+      URL_PUBLICA: URL_BASE,
+      // Vários navegadores rodam em paralelo a partir do mesmo IP.
+      LIMITE_CADASTROS_POR_MINUTO: "1000",
+      LIMITE_TENTATIVAS_POR_MINUTO: "1000",
+      ELICIBELTS_ADMIN_SENHA: "GestaoCorreias2026",
     },
   },
 });

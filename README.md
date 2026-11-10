@@ -2,7 +2,7 @@
 
 Sistema de vendas online de correias para maquinário, com gestão de estoque, pedidos, envios, NF-e e financeiro.
 
-> **Status:** Etapa 1 (fundação técnica) concluída. Próxima: Etapa 2, autenticação e clientes.
+> **Status:** Etapa 2 (autenticação e clientes) concluída. Próxima: Etapa 3, catálogo e estoque.
 
 ## Pré-requisitos (já instalados neste computador)
 | Ferramenta | Versão |
@@ -24,7 +24,19 @@ Todos os comandos rodam a partir da pasta do projeto, num terminal PowerShell.
 ```
 O script instala as dependências do back-end, do front-end e dos testes, além dos navegadores de teste. Também cria o banco `dados\elicibelts.db` e ativa as verificações automáticas no commit.
 
-### 2. Rodar o sistema
+### 2. Criar o administrador (uma vez)
+O sistema tem **um único administrador** (RN-ADM-01), criado pelo terminal, nunca pela tela de cadastro:
+```powershell
+cd backend
+python -m uv run python -m scripts.criar_admin --nome "Seu Nome" --email voce@empresa.com.br
+```
+1. Digite a senha quando o terminal pedir. Ela precisa ter no mínimo 10 caracteres, com letras e números, e não pode conter o seu e-mail.
+2. No celular, abra um aplicativo autenticador (Google Authenticator, Microsoft Authenticator…) e escolha **inserir chave de configuração**. Use a **chave** exibida no terminal.
+3. Guarde os **8 códigos de recuperação** em local seguro. Cada um vale uma única vez, se você perder o celular.
+
+No login do admin, depois da senha, o sistema pede o código de 6 dígitos do aplicativo.
+
+### 3. Rodar o sistema
 ```powershell
 .\scripts\iniciar.ps1                  # desenvolvimento: abre a API e o front-end em duas janelas
 .\scripts\iniciar.ps1 -Modo producao   # produção: compila e sobe tudo num único servidor
@@ -34,7 +46,9 @@ O script instala as dependências do back-end, do front-end e dos testes, além 
 | Desenvolvimento | http://localhost:5173 | http://localhost:8000/api/docs |
 | Produção | http://localhost:8000 | (desativada por segurança) |
 
-### 3. Testar tudo (OBRIGATÓRIO antes de cada entrega)
+> **E-mails em desenvolvimento:** ainda não há provedor de e-mail configurado (Etapa 7). Por isso, as mensagens (confirmação de cadastro, redefinição de senha) são **gravadas em `dados\emails\`**. Abra o arquivo `.html` no navegador e clique no link.
+
+### 4. Testar tudo (OBRIGATÓRIO antes de cada entrega)
 ```powershell
 .\scripts\testar_tudo.ps1
 ```

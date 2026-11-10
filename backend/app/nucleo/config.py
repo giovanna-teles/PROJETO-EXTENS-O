@@ -6,6 +6,7 @@ Nenhum segredo fica no código (doc 06, "NUNCA fazer" #1): tudo vem do ambiente.
 from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -40,11 +41,37 @@ class Configuracoes(BaseSettings):
         description="URL do banco. Para migrar a PostgreSQL basta trocar este valor (RNF-11).",
     )
 
+    # Endereço público da loja — usado nos links enviados por e-mail.
+    url_publica: str = "http://localhost:5173"
+
     # Origens liberadas no CORS — usado apenas em desenvolvimento (Vite em outra porta).
     origens_cors: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
 
     # Pasta com o build do React servido pela própria API (mesma origem em produção).
     caminho_frontend_dist: Path = RAIZ_PROJETO / "frontend" / "dist"
+
+    # ---- Segurança (doc 05)
+    # Chave Fernet para cifrar dados sensíveis (ex.: segredo do 2FA). Se ausente, é gerada e
+    # guardada em `caminho_chave_local` (fora do Git). Em produção, prefira a variável de ambiente.
+    chave_criptografia: str | None = None
+    caminho_chave_local: Path = RAIZ_PROJETO / "dados" / ".chave_criptografia"
+    sessao_cliente_minutos: int = 480  # 8 h de inatividade
+    sessao_admin_minutos: int = 30
+    cookie_seguro: bool | None = None  # None = automático (somente em produção)
+    limite_tentativas_por_minuto: int = 5  # login/recuperação de senha por IP + e-mail
+    limite_cadastros_por_minuto: int = 5  # cadastros por IP
+    argon2_tempo: int = 3
+    argon2_memoria_kib: int = 65536
+    argon2_paralelismo: int = 4
+
+    # ---- Integrações (adaptadores — ADR-06)
+    provedor_email: Literal["console"] = "console"
+    pasta_emails: Path = RAIZ_PROJETO / "dados" / "emails"
+    provedor_cep: Literal["viacep", "simulado"] = "viacep"
+
+    # ---- LGPD: versões vigentes dos documentos aceitos no cadastro
+    versao_termos: str = "1.0"
+    versao_privacidade: str = "1.0"
 
     @property
     def eh_producao(self) -> bool:
@@ -53,6 +80,10 @@ class Configuracoes(BaseSettings):
     @property
     def eh_sqlite(self) -> bool:
         return self.database_url.startswith("sqlite")
+
+    @property
+    def usar_cookie_seguro(self) -> bool:
+        return self.cookie_seguro if self.cookie_seguro is not None else self.eh_producao
 
 
 @lru_cache

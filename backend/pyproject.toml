@@ -12,6 +12,11 @@ dependencies = [
     "aiosqlite>=0.20",
     "alembic>=1.14",
     "structlog>=24.4",
+    "argon2-cffi>=23.1",
+    "pyotp>=2.9",
+    "cryptography>=44",
+    "email-validator>=2.2",
+    "httpx>=0.28",
 ]
 
 [dependency-groups]
@@ -39,12 +44,14 @@ extend-exclude = ["migracoes/versions"]
 select = ["E", "W", "F", "I", "B", "UP", "S", "SIM", "N", "ASYNC", "PL", "RUF", "C4", "PT"]
 ignore = [
     "RUF001", "RUF002", "RUF003",  # permite acentos em textos/comentários (código em PT-BR)
-    "PLR0913",                     # FastAPI usa muitos parâmetros injetados
+    "PLR0913", "PLR0917",          # FastAPI usa muitos parâmetros injetados
     "N818",                        # exceções usam o sufixo "Erro" (código em PT-BR), não "Error"
 ]
 
 [tool.ruff.lint.per-file-ignores]
 "testes/**" = ["S101", "PLR2004", "S105", "S106"]  # assert e valores literais são normais em testes
+"app/compartilhado/validadores.py" = ["PLR2004"]  # tamanhos fixos de documentos (CPF=11, CNPJ=14...)
+"scripts/**" = ["T201"]  # scripts de terminal usam print
 
 [tool.ruff.format]
 quote-style = "double"
@@ -66,6 +73,7 @@ addopts = "-ra --strict-markers"
 [tool.coverage.run]
 source = ["app"]
 branch = true
+concurrency = ["thread", "greenlet"]  # SQLAlchemy assíncrono executa código em greenlets
 
 [tool.coverage.report]
 fail_under = 80

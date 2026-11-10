@@ -33,7 +33,7 @@ repos:
       - id: backend-mypy
         name: back-end · mypy (tipos)
         language: system
-        entry: powershell -NoProfile -Command "Set-Location backend; python -m uv run mypy app testes; exit $LASTEXITCODE"
+        entry: powershell -NoProfile -Command "Set-Location backend; python -m uv run mypy app testes scripts; exit $LASTEXITCODE"
         files: ^backend/.*\.py$
         pass_filenames: false
       - id: frontend-qualidade

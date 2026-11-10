@@ -1,5 +1,6 @@
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 
+import { Alerta } from "../../componentes/ui/Alerta";
 import { useTituloPagina } from "../../hooks/useTituloPagina";
 
 const DIFERENCIAIS = [
@@ -19,9 +20,18 @@ const DIFERENCIAIS = [
 
 export function PaginaInicial() {
   useTituloPagina("");
+  const local = useLocation();
+  const contaExcluida = (local.state as { contaExcluida?: boolean } | null)?.contaExcluida;
 
   return (
     <>
+      {contaExcluida && (
+        <div className="mx-auto max-w-7xl px-4 pt-6">
+          <Alerta tipo="sucesso">
+            Sua conta foi excluída e seus dados pessoais foram anonimizados.
+          </Alerta>
+        </div>
+      )}
       <section
         aria-labelledby="titulo-destaque"
         className="bg-gradient-to-br from-primaria-600 to-primaria-900 text-white"

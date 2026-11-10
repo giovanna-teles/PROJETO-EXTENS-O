@@ -11,7 +11,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 
 from app import __version__
+from app.modulos.auditoria.rotas import roteador as roteador_auditoria
+from app.modulos.autenticacao.rotas import roteador as roteador_autenticacao
+from app.modulos.cep.rotas import roteador as roteador_cep
 from app.modulos.saude.rotas import roteador as roteador_saude
+from app.modulos.usuarios.rotas import roteador as roteador_minha_conta
+from app.modulos.usuarios.rotas_admin import roteador as roteador_admin_clientes
 from app.nucleo.banco import obter_motor
 from app.nucleo.config import Ambiente, Configuracoes, obter_configuracoes
 from app.nucleo.erros import registrar_tratadores_erro
@@ -63,7 +68,15 @@ def criar_app(config: Configuracoes | None = None) -> FastAPI:
     app.add_middleware(CorrelacaoMiddleware)
 
     api_v1 = APIRouter(prefix="/api/v1")
-    api_v1.include_router(roteador_saude)
+    for roteador in (
+        roteador_saude,
+        roteador_autenticacao,
+        roteador_minha_conta,
+        roteador_cep,
+        roteador_admin_clientes,
+        roteador_auditoria,
+    ):
+        api_v1.include_router(roteador)
     app.include_router(api_v1)
 
     # Deve ser o último: captura todas as rotas que não são da API.

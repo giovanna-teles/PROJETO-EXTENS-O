@@ -8,9 +8,10 @@ from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
-from sqlalchemy import DateTime, MetaData, event
+from fastapi import Depends
+from sqlalchemy import DateTime, Dialect, MetaData, event
 from sqlalchemy.engine.interfaces import DBAPIConnection
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -20,6 +21,7 @@ from sqlalchemy.ext.asyncio import (
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy.pool import ConnectionPoolEntry
+from sqlalchemy.types import TypeDecorator
 
 from app.nucleo.config import obter_configuracoes
 
@@ -38,6 +40,29 @@ def agora_utc() -> datetime:
     return datetime.now(UTC)
 
 
+class DataHoraUTC(TypeDecorator[datetime]):
+    """Data/hora sempre em UTC.
+
+    O SQLite não guarda fuso horário: gravamos o valor em UTC "puro" e, na leitura,
+    devolvemos com fuso UTC. Assim comparações em Python nunca misturam datas com e sem fuso.
+    """
+
+    impl = DateTime
+    cache_ok = True
+
+    def process_bind_param(self, value: datetime | None, dialect: Dialect) -> datetime | None:
+        if value is None:
+            return None
+        if value.tzinfo is None:
+            raise ValueError("Datas devem ter fuso horário (use agora_utc()).")
+        return value.astimezone(UTC).replace(tzinfo=None)
+
+    def process_result_value(self, value: datetime | None, dialect: Dialect) -> datetime | None:
+        if value is None:
+            return None
+        return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
+
+
 class Base(DeclarativeBase):
     """Classe base de todas as tabelas."""
 
@@ -47,9 +72,9 @@ class Base(DeclarativeBase):
 class ComDatasMixin:
     """Adiciona `criado_em` e `atualizado_em` (UTC) à tabela."""
 
-    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora_utc)
+    criado_em: Mapped[datetime] = mapped_column(DataHoraUTC, default=agora_utc)
     atualizado_em: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=agora_utc, onupdate=agora_utc
+        DataHoraUTC, default=agora_utc, onupdate=agora_utc
     )
 
 
@@ -90,6 +115,12 @@ def obter_fabrica_sessoes() -> async_sessionmaker[AsyncSession]:
 
 
 async def obter_sessao() -> AsyncIterator[AsyncSession]:
-    """Dependência FastAPI: abre uma sessão por requisição e garante o fechamento."""
+    """Dependência FastAPI: abre uma sessão por requisição e garante o fechamento.
+
+    Se a requisição terminar sem `commit`, as alterações são descartadas (rollback).
+    """
     async with obter_fabrica_sessoes()() as sessao:
         yield sessao
+
+
+BancoDados = Annotated[AsyncSession, Depends(obter_sessao)]

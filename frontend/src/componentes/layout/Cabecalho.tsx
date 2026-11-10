@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useNavigate } from "react-router";
 
+import { useSessao } from "../../contexto/SessaoContexto";
 import { BotaoOuvirPagina } from "../acessibilidade/BotaoOuvirPagina";
 import { Logo } from "./Logo";
 
@@ -8,6 +9,9 @@ const LINKS = [
   { para: "/", rotulo: "Início" },
   { para: "/catalogo", rotulo: "Catálogo" },
 ] as const;
+
+const CLASSE_DESTAQUE =
+  "block rounded-md bg-secundaria-400 px-4 py-2 font-semibold text-slate-900 hover:bg-secundaria-500";
 
 function classeLink({ isActive }: { isActive: boolean }) {
   const base = "block rounded-md px-3 py-2 font-semibold transition-colors";
@@ -18,7 +22,14 @@ function classeLink({ isActive }: { isActive: boolean }) {
 
 export function Cabecalho() {
   const [menuAberto, setMenuAberto] = useState(false);
+  const { usuario, sair } = useSessao();
+  const navegar = useNavigate();
   const fecharMenu = () => setMenuAberto(false);
+
+  const aoSair = async () => {
+    fecharMenu();
+    await sair(() => navegar("/", { replace: true }));
+  };
 
   return (
     <header className="bg-primaria-600 text-white shadow-md">
@@ -61,15 +72,34 @@ export function Cabecalho() {
             <li>
               <BotaoOuvirPagina />
             </li>
-            <li>
-              <Link
-                to="/entrar"
-                onClick={fecharMenu}
-                className="block rounded-md bg-secundaria-400 px-4 py-2 font-semibold text-slate-900 hover:bg-secundaria-500"
-              >
-                Entrar
-              </Link>
-            </li>
+            {usuario ? (
+              <>
+                <li>
+                  <Link
+                    to={usuario.perfil === "ADMIN" ? "/admin" : "/minha-conta"}
+                    onClick={fecharMenu}
+                    className={CLASSE_DESTAQUE}
+                  >
+                    {usuario.perfil === "ADMIN" ? "Painel admin" : "Minha conta"}
+                  </Link>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={aoSair}
+                    className="block w-full rounded-md px-3 py-2 text-left font-semibold text-primaria-50 hover:bg-primaria-700 hover:text-white"
+                  >
+                    Sair
+                  </button>
+                </li>
+              </>
+            ) : (
+              <li>
+                <Link to="/entrar" onClick={fecharMenu} className={CLASSE_DESTAQUE}>
+                  Entrar
+                </Link>
+              </li>
+            )}
           </ul>
         </nav>
       </div>

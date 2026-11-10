@@ -10,7 +10,9 @@ test.describe("Fundação do sistema", () => {
   test("página inicial carrega e o sistema está online", async ({ page }) => {
     await page.goto("/");
     await expect(page).toHaveTitle("Elicibelts");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Correias para maquinário");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      "Correias para maquinário",
+    );
     await expect(page.getByTestId("status-sistema")).toContainText("Online");
   });
 
@@ -23,12 +25,16 @@ test.describe("Fundação do sistema", () => {
   test("respostas trazem cabeçalhos de segurança", async ({ page }) => {
     const resposta = await page.goto("/");
     const cabecalhos = resposta?.headers() ?? {};
-    expect(cabecalhos["content-security-policy"]).toContain("default-src 'self'");
+    expect(cabecalhos["content-security-policy"]).toContain(
+      "default-src 'self'",
+    );
     expect(cabecalhos["x-frame-options"]).toBe("DENY");
     expect(cabecalhos["x-content-type-options"]).toBe("nosniff");
   });
 
-  test("acesso direto a uma rota do front (recarregar a página) funciona", async ({ page }) => {
+  test("acesso direto a uma rota do front (recarregar a página) funciona", async ({
+    page,
+  }) => {
     await page.goto("/catalogo");
     await expect(page.getByRole("heading", { name: "Catálogo" })).toBeVisible();
     await expect(page).toHaveTitle("Catálogo | Elicibelts");
@@ -36,12 +42,16 @@ test.describe("Fundação do sistema", () => {
 
   test("rota inexistente mostra a página 404", async ({ page }) => {
     await page.goto("/pagina-que-nao-existe");
-    await expect(page.getByRole("heading", { name: "Página não encontrada" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Página não encontrada" }),
+    ).toBeVisible();
     await page.getByRole("link", { name: "Voltar para o início" }).click();
     await expect(page).toHaveURL("/");
   });
 
-  test("rota de API inexistente retorna erro padronizado em JSON", async ({ request }) => {
+  test("rota de API inexistente retorna erro padronizado em JSON", async ({
+    request,
+  }) => {
     const resposta = await request.get("/api/v1/nao-existe");
     expect(resposta.status()).toBe(404);
     const corpo = await resposta.json();
@@ -79,7 +89,10 @@ test.describe("Acessibilidade", () => {
       const resultado = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
         .analyze();
-      expect(resultado.violations, JSON.stringify(resultado.violations, null, 2)).toEqual([]);
+      expect(
+        resultado.violations,
+        JSON.stringify(resultado.violations, null, 2),
+      ).toEqual([]);
     });
   }
 
@@ -91,7 +104,10 @@ test.describe("Acessibilidade", () => {
     test.skip(isMobile, "Navegação por teclado físico é testada no desktop");
     // O WebKit (base do Safari) não leva o foco a links com Tab por padrão ("tabsToLinks"
     // desligado) e no Windows não há como ativar. Coberto por Chromium e Firefox.
-    test.skip(browserName === "webkit", "WebKit não foca links com Tab por padrão");
+    test.skip(
+      browserName === "webkit",
+      "WebKit não foca links com Tab por padrão",
+    );
     await page.goto("/");
     await page.keyboard.press("Tab");
     const pular = page.getByRole("link", { name: "Pular para o conteúdo" });

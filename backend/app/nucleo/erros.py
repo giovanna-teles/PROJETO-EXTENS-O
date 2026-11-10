@@ -4,8 +4,10 @@ Formato único de erro (doc 06 §2):
     {"erro": {"codigo": "...", "mensagem": "...", "id_correlacao": "...", "detalhes": [...]}}
 
 O usuário nunca recebe stack trace (doc 05 §3); o detalhe técnico vai apenas para o log.
+As mensagens de validação são traduzidas para português.
 """
 
+from collections.abc import Callable
 from http import HTTPStatus
 from typing import Any
 
@@ -19,6 +21,8 @@ from app.nucleo.logs import obter_logger
 
 logger = obter_logger(__name__)
 
+Detalhes = list[dict[str, str]]
+
 
 class ErroAplicacao(Exception):
     """Base das exceções conhecidas do sistema."""
@@ -26,11 +30,20 @@ class ErroAplicacao(Exception):
     status_http: int = HTTPStatus.BAD_REQUEST
     codigo: str = "ERRO_APLICACAO"
 
-    def __init__(self, mensagem: str, *, codigo: str | None = None) -> None:
+    def __init__(
+        self,
+        mensagem: str,
+        *,
+        codigo: str | None = None,
+        detalhes: Detalhes | None = None,
+        cabecalhos: dict[str, str] | None = None,
+    ) -> None:
         super().__init__(mensagem)
         self.mensagem = mensagem
         if codigo:
             self.codigo = codigo
+        self.detalhes = detalhes
+        self.cabecalhos = cabecalhos
 
 
 class RegraNegocioErro(ErroAplicacao):
@@ -38,6 +51,13 @@ class RegraNegocioErro(ErroAplicacao):
 
     status_http = HTTPStatus.UNPROCESSABLE_ENTITY
     codigo = "REGRA_NEGOCIO"
+
+
+class DadosInvalidosErro(ErroAplicacao):
+    """Dados que passaram no formato, mas violam uma regra (ex.: política de senha)."""
+
+    status_http = HTTPStatus.UNPROCESSABLE_ENTITY
+    codigo = "DADOS_INVALIDOS"
 
 
 class NaoEncontradoErro(ErroAplicacao):
@@ -58,6 +78,18 @@ class PermissaoNegadaErro(ErroAplicacao):
 class ConflitoErro(ErroAplicacao):
     status_http = HTTPStatus.CONFLICT
     codigo = "CONFLITO"
+
+
+class MuitasRequisicoesErro(ErroAplicacao):
+    status_http = HTTPStatus.TOO_MANY_REQUESTS
+    codigo = "MUITAS_TENTATIVAS"
+
+
+class ServicoIndisponivelErro(ErroAplicacao):
+    """Falha em serviço externo (CEP, frete, pagamento...)."""
+
+    status_http = HTTPStatus.SERVICE_UNAVAILABLE
+    codigo = "SERVICO_INDISPONIVEL"
 
 
 def _id_correlacao() -> str | None:
@@ -83,22 +115,66 @@ async def _tratar_erro_aplicacao(_req: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, ErroAplicacao)  # noqa: S101 — garantido pelo registro do handler
     logger.info("erro_aplicacao", codigo=exc.codigo, status=int(exc.status_http))
     return JSONResponse(
-        status_code=exc.status_http, content=montar_corpo_erro(exc.codigo, exc.mensagem)
+        status_code=exc.status_http,
+        content=montar_corpo_erro(exc.codigo, exc.mensagem, exc.detalhes),
+        headers=exc.cabecalhos,
     )
+
+
+_TRADUCOES = {
+    "missing": "Campo obrigatório.",
+    "extra_forbidden": "Campo não permitido.",
+    "string_type": "Deve ser um texto.",
+    "int_parsing": "Deve ser um número inteiro.",
+    "int_type": "Deve ser um número inteiro.",
+    "bool_parsing": "Deve ser verdadeiro ou falso.",
+    "bool_type": "Deve ser verdadeiro ou falso.",
+    "date_parsing": "Data inválida.",
+    "date_from_datetime_parsing": "Data inválida.",
+    "date_type": "Data inválida.",
+    "literal_error": "Valor não permitido.",
+    "enum": "Valor não permitido.",
+    "union_tag_invalid": "Tipo não permitido.",
+    "union_tag_not_found": "Campo obrigatório.",
+    "string_pattern_mismatch": "Formato inválido.",
+}
+_TRADUCOES_COM_CONTEXTO: dict[str, Callable[[dict[str, Any]], str]] = {
+    "string_too_short": lambda c: f"Deve ter pelo menos {c.get('min_length')} caractere(s).",
+    "string_too_long": lambda c: f"Deve ter no máximo {c.get('max_length')} caracteres.",
+    "greater_than": lambda c: f"Deve ser maior que {c.get('gt')}.",
+    "greater_than_equal": lambda c: f"Deve ser no mínimo {c.get('ge')}.",
+    "less_than": lambda c: f"Deve ser menor que {c.get('lt')}.",
+    "less_than_equal": lambda c: f"Deve ser no máximo {c.get('le')}.",
+}
+
+
+def traduzir_erro_validacao(erro: dict[str, Any]) -> str:
+    """Converte uma mensagem de validação do Pydantic para português."""
+    tipo = erro.get("type", "")
+    mensagem = str(erro.get("msg", "Valor inválido."))
+    if tipo in _TRADUCOES_COM_CONTEXTO:
+        return _TRADUCOES_COM_CONTEXTO[tipo](erro.get("ctx") or {})
+    if tipo == "value_error":
+        if "email" in mensagem.lower():
+            return "E-mail inválido."
+        return mensagem.removeprefix("Value error, ")
+    return _TRADUCOES.get(tipo, mensagem)
 
 
 async def _tratar_validacao(_req: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, RequestValidationError)  # noqa: S101
     detalhes = [
         {
-            "campo": ".".join(str(parte) for parte in erro.get("loc", ()) if parte != "body"),
-            "mensagem": erro.get("msg", "valor inválido"),
+            "campo": ".".join(
+                str(parte) for parte in erro.get("loc", ()) if parte not in ("body", "query")
+            ),
+            "mensagem": traduzir_erro_validacao(erro),
         }
         for erro in exc.errors()
     ]
     return JSONResponse(
         status_code=HTTPStatus.UNPROCESSABLE_ENTITY,
-        content=montar_corpo_erro("DADOS_INVALIDOS", "Dados inválidos.", detalhes),
+        content=montar_corpo_erro("DADOS_INVALIDOS", "Verifique os campos informados.", detalhes),
     )
 
 

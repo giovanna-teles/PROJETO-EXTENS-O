@@ -35,6 +35,8 @@ else {
     Escrever-Titulo 'Modo PRODUÇÃO'
     Invocar-Comando 'frontend' 'Compilando o front-end' { npm run build }
     $env:AMBIENTE = 'producao'
+    # Links enviados por e-mail apontam para o endereco da loja neste modo.
+    if (-not $env:URL_PUBLICA) { $env:URL_PUBLICA = "http://localhost:$Porta" }
     Write-Host "Loja: http://localhost:$Porta  (Ctrl+C para encerrar)" -ForegroundColor Green
     Invocar-Comando 'backend' 'Servidor' {
         python -m uv run uvicorn app.main:app --host 0.0.0.0 --port $Porta --workers 4 --no-server-header

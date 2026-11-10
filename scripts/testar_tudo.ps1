@@ -18,7 +18,7 @@ $inicio = Get-Date
 Escrever-Titulo '1/4  BACK-END'
 Invocar-Comando 'backend' 'Formatação (ruff format)' { python -m uv run ruff format --check . }
 Invocar-Comando 'backend' 'Lint (ruff)' { python -m uv run ruff check . }
-Invocar-Comando 'backend' 'Tipos (mypy)' { python -m uv run mypy app testes }
+Invocar-Comando 'backend' 'Tipos (mypy)' { python -m uv run mypy app testes scripts }
 Invocar-Comando 'backend' 'Testes unitários + integração (pytest)' {
     python -m uv run pytest --cov --cov-report=term-missing
 }

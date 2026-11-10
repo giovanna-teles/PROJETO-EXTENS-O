@@ -8,6 +8,8 @@ from collections.abc import Sequence
 
 import sqlalchemy as sa
 from alembic import op
+
+import app.nucleo.banco  # noqa: F401 — tipos personalizados (DataHoraUTC) usados nas colunas
 ${imports if imports else ""}
 
 revision: str = ${repr(up_revision)}
