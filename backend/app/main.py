@@ -23,6 +23,7 @@ from app.modulos.descontos.rotas_admin import roteador as roteador_admin_descont
 from app.modulos.estoque.rotas_admin import roteador as roteador_admin_estoque
 from app.modulos.pedidos.rotas import roteador as roteador_pedidos
 from app.modulos.pedidos.tarefas import tarefas_em_segundo_plano
+from app.modulos.posvenda.rotas import roteador as roteador_posvenda
 from app.modulos.saude.rotas import roteador as roteador_saude
 from app.modulos.usuarios.rotas import roteador as roteador_minha_conta
 from app.modulos.usuarios.rotas_admin import roteador as roteador_admin_clientes
@@ -92,6 +93,7 @@ def criar_app(config: Configuracoes | None = None) -> FastAPI:
         roteador_admin_descontos,
         roteador_admin_estoque,
         roteador_pedidos,
+        roteador_posvenda,
         roteador_auditoria,
     ):
         api_v1.include_router(roteador)

@@ -10,7 +10,11 @@ from app.compartilhado.validadores import UFS
 from app.integracoes.pagamento import obter_gateway
 from app.modulos.autenticacao.dependencias import AdminLogado
 from app.modulos.configuracoes import servico
-from app.modulos.configuracoes.servico import ConfiguracoesLoja, ConfiguracoesPagamento
+from app.modulos.configuracoes.servico import (
+    ConfiguracoesEmpresa,
+    ConfiguracoesLoja,
+    ConfiguracoesPagamento,
+)
 from app.modulos.frete import servico as frete
 from app.modulos.frete.modelos import TODAS_AS_UFS
 from app.nucleo.banco import BancoDados
@@ -122,6 +126,57 @@ async def salvar_pagamento(
         raise DadosInvalidosErro("Revise as formas de pagamento.", detalhes=erros)
     salvas = await servico.salvar_configuracoes_pagamento(db, dados, admin.usuario.id, ctx)
     return await _pagamento_admin(salvas)
+
+
+class EmpresaPublica(EsquemaSaida):
+    """Identificação da loja exibida no site (Dec. 7.962/2013 art. 2º — RN-DEV-09)."""
+
+    razao_social: str | None
+    nome_fantasia: str | None
+    cnpj: str | None
+    telefone: str | None
+    email_atendimento: str | None
+    cep: str | None
+    logradouro: str | None
+    numero: str | None
+    complemento: str | None
+    bairro: str | None
+    cidade: str | None
+    uf: str | None
+
+
+class ConfiguracoesEmpresaAdmin(ConfiguracoesEmpresa):
+    dados_completos: bool = False
+    provedor_nfe: str = "nenhum"
+
+
+def _empresa_admin(config: ConfiguracoesEmpresa) -> ConfiguracoesEmpresaAdmin:
+    return ConfiguracoesEmpresaAdmin(
+        **config.model_dump(),
+        dados_completos=config.completa,
+        provedor_nfe=obter_configuracoes().provedor_nfe,
+    )
+
+
+@roteador.get("/configuracoes/empresa", summary="Identificação da loja (página de políticas)")
+async def empresa_publica(db: BancoDados) -> EmpresaPublica:
+    return EmpresaPublica.model_validate(
+        await servico.obter_configuracoes_empresa(db), from_attributes=True
+    )
+
+
+@roteador.get("/admin/configuracoes/empresa", summary="Dados da empresa")
+async def obter_empresa(_admin_logado: AdminLogado, db: BancoDados) -> ConfiguracoesEmpresaAdmin:
+    return _empresa_admin(await servico.obter_configuracoes_empresa(db))
+
+
+@roteador.put("/admin/configuracoes/empresa", summary="Salva os dados da empresa")
+async def salvar_empresa(
+    dados: ConfiguracoesEmpresa, admin: AdminLogado, db: BancoDados, ctx: Contexto
+) -> ConfiguracoesEmpresaAdmin:
+    return _empresa_admin(
+        await servico.salvar_configuracoes_empresa(db, dados, admin.usuario.id, ctx)
+    )
 
 
 @roteador.get("/admin/frete/tabela", summary="Tabela de frete manual")

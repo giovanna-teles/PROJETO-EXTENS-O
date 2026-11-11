@@ -11,6 +11,7 @@ import { PaginaCupons } from "./paginas/admin/PaginaCupons";
 import { PaginaEstoque } from "./paginas/admin/PaginaEstoque";
 import { PaginaPedidoAdmin } from "./paginas/admin/PaginaPedidoAdmin";
 import { PaginaPedidos } from "./paginas/admin/PaginaPedidos";
+import { PaginaPosVenda } from "./paginas/admin/PaginaPosVenda";
 import { PaginaProdutoEdicao } from "./paginas/admin/PaginaProdutoEdicao";
 import { PaginaProdutos } from "./paginas/admin/PaginaProdutos";
 import { PaginaPainelAdmin } from "./paginas/admin/PaginaPainelAdmin";
@@ -31,7 +32,11 @@ import { PaginaEsqueciSenha } from "./paginas/publico/PaginaEsqueciSenha";
 import { PaginaInicial } from "./paginas/publico/PaginaInicial";
 import { PaginaNaoEncontrada } from "./paginas/publico/PaginaNaoEncontrada";
 import { PaginaRedefinirSenha } from "./paginas/publico/PaginaRedefinirSenha";
-import { PaginaPrivacidade, PaginaTermos } from "./paginas/publico/PaginasLegais";
+import {
+  PaginaPrivacidade,
+  PaginaTermos,
+  PaginaTrocasDevolucoes,
+} from "./paginas/publico/PaginasLegais";
 import { PaginaProduto } from "./paginas/publico/PaginaProduto";
 import { RotaProtegida } from "./rotas/RotaProtegida";
 
@@ -59,6 +64,7 @@ export function App() {
         <Route path="redefinir-senha" element={<PaginaRedefinirSenha />} />
         <Route path="termos-de-uso" element={<PaginaTermos />} />
         <Route path="politica-de-privacidade" element={<PaginaPrivacidade />} />
+        <Route path="trocas-e-devolucoes" element={<PaginaTrocasDevolucoes />} />
 
         <Route
           path="minha-conta"
@@ -92,6 +98,7 @@ export function App() {
           <Route path="estoque" element={<PaginaEstoque />} />
           <Route path="pedidos" element={<PaginaPedidos />} />
           <Route path="pedidos/:id" element={<PaginaPedidoAdmin />} />
+          <Route path="pos-venda" element={<PaginaPosVenda />} />
           <Route path="cupons" element={<PaginaCupons />} />
           <Route path="configuracoes" element={<PaginaConfiguracoes />} />
           <Route path="clientes" element={<PaginaClientes />} />

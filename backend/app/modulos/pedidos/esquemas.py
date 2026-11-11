@@ -8,7 +8,18 @@ from pydantic import Field
 from app.compartilhado.esquemas import EsquemaEntrada, EsquemaSaida
 from app.modulos.pedidos.estados import NOMES, TRANSICOES
 from app.modulos.pedidos.modelos import Pedido, StatusPedido
+from app.modulos.posvenda.esquemas import (
+    PosVendaAdmin,
+    PosVendaCliente,
+    posvenda_admin,
+    posvenda_cliente,
+)
 from app.nucleo.config import obter_configuracoes
+
+# RN-DEV-03: o cliente cancela pelo site enquanto o pedido não foi enviado.
+PODE_CANCELAR = frozenset(
+    {StatusPedido.AGUARDANDO_PAGAMENTO, StatusPedido.PAGO, StatusPedido.EM_SEPARACAO}
+)
 
 
 class NovoPedido(EsquemaEntrada):
@@ -20,6 +31,7 @@ class NovoPedido(EsquemaEntrada):
 
 
 class ItemPedidoSaida(EsquemaSaida):
+    id: int
     produto_id: int
     sku: str
     nome: str
@@ -77,6 +89,8 @@ class PedidoSaida(EsquemaSaida):
     criado_em: datetime
     expira_em: datetime | None
     pago_em: datetime | None
+    enviado_em: datetime | None
+    entregue_em: datetime | None
     cancelado_em: datetime | None
     motivo_cancelamento: str | None
     itens: list[ItemPedidoSaida]
@@ -97,6 +111,7 @@ class PedidoSaida(EsquemaSaida):
     historico: list[HistoricoSaida]
     pode_cancelar: bool
     pode_enviar_comprovante: bool
+    posvenda: PosVendaCliente
 
 
 class ClientePedidoSaida(EsquemaSaida):
@@ -115,6 +130,7 @@ class PedidoAdminSaida(PedidoSaida):
     pagamento_id: int | None
     proximos_status: list[str]
     simulacao_disponivel: bool  # gateway SIMULADO (somente fora da produção)
+    posvenda_admin: PosVendaAdmin
 
 
 class PedidoAdminResumoSaida(PedidoResumoSaida):
@@ -125,11 +141,6 @@ class PedidoAdminResumoSaida(PedidoResumoSaida):
 
 class ConfirmarPagamento(EsquemaEntrada):
     observacao: Annotated[str, Field(max_length=500)] | None = None
-
-
-class AlterarStatus(EsquemaEntrada):
-    status: Literal["EM_SEPARACAO", "CANCELADO"]
-    observacao: Annotated[str, Field(max_length=255)] | None = None
 
 
 class ObservacaoInterna(EsquemaEntrada):
@@ -168,6 +179,8 @@ def _campos(pedido: Pedido) -> dict[str, Any]:
         "criado_em": pedido.criado_em,
         "expira_em": pedido.expira_em,
         "pago_em": pedido.pago_em,
+        "enviado_em": pedido.enviado_em,
+        "entregue_em": pedido.entregue_em,
         "cancelado_em": pedido.cancelado_em,
         "motivo_cancelamento": pedido.motivo_cancelamento,
         "itens": [ItemPedidoSaida.model_validate(i) for i in pedido.itens],
@@ -195,7 +208,8 @@ def _campos(pedido: Pedido) -> dict[str, Any]:
         "forma_pagamento": pedido.forma_pagamento,
         "pagamento": pagamento,
         "historico": [HistoricoSaida.model_validate(h) for h in pedido.historico],
-        "pode_cancelar": aguardando,
+        "pode_cancelar": pedido.status in PODE_CANCELAR,
+        "posvenda": posvenda_cliente(pedido),
         "pode_enviar_comprovante": aguardando
         and pagamento is not None
         and pedido.pagamentos[-1].provedor == "MANUAL",
@@ -226,6 +240,7 @@ def pedido_admin_saida(pedido: Pedido) -> PedidoAdminSaida:
             and pedido.pagamentos[-1].provedor == "SIMULADO"
             and not obter_configuracoes().eh_producao
         ),
+        posvenda_admin=posvenda_admin(pedido),
     )
 
 

@@ -40,6 +40,7 @@ from app.modulos.pedidos.modelos import (
     StatusPagamento,
     StatusPedido,
 )
+from app.modulos.posvenda.modelos import Devolucao
 from app.modulos.sistema.modelos import Sequencia
 from app.modulos.usuarios.modelos import Usuario
 from app.nucleo.banco import agora_utc
@@ -59,6 +60,10 @@ PEDIDO_COMPLETO = (
     selectinload(Pedido.itens),
     selectinload(Pedido.historico),
     selectinload(Pedido.pagamentos),
+    selectinload(Pedido.envio),
+    selectinload(Pedido.notas_fiscais),
+    selectinload(Pedido.estornos),
+    selectinload(Pedido.devolucoes).selectinload(Devolucao.itens),
 )
 TAMANHO_MAXIMO_COMPROVANTE = 5 * 1024 * 1024
 FORMATOS_COMPROVANTE = frozenset({"JPEG", "PNG", "WEBP"})
@@ -71,10 +76,8 @@ class PedidoNaoFinalizavelErro(RegraNegocioErro):
 # -------------------------------------------------------------------------------- utilitários
 
 
-async def proximo_numero(db: AsyncSession) -> str:
-    """RN-PED-07: ELC-AAAA-NNNNNN, sequencial por ano, sem colisão entre requisições."""
-    ano = agora_utc().year
-    nome = f"pedido_{ano}"
+async def proximo_valor_sequencia(db: AsyncSession, nome: str) -> int:
+    """Próximo número de uma sequência, sem colisão entre requisições simultâneas."""
     valor = await db.scalar(
         update(Sequencia)
         .where(Sequencia.nome == nome)
@@ -87,11 +90,17 @@ async def proximo_numero(db: AsyncSession) -> str:
                 db.add(Sequencia(nome=nome, ultimo_valor=1))
             valor = 1
         except IntegrityError:  # outra requisição criou a sequência no mesmo instante
-            return await proximo_numero(db)
-    return f"ELC-{ano}-{valor:06d}"
+            return await proximo_valor_sequencia(db, nome)
+    return valor
 
 
-def _anotar(db: AsyncSession, pedido: Pedido, usuario_id: int | None, observacao: str) -> None:
+async def proximo_numero(db: AsyncSession) -> str:
+    """RN-PED-07: ELC-AAAA-NNNNNN, sequencial por ano."""
+    ano = agora_utc().year
+    return f"ELC-{ano}-{await proximo_valor_sequencia(db, f'pedido_{ano}'):06d}"
+
+
+def anotar(db: AsyncSession, pedido: Pedido, usuario_id: int | None, observacao: str) -> None:
     """Registra um evento na linha do tempo sem mudar o status (ex.: comprovante enviado)."""
     db.add(
         HistoricoStatusPedido(
@@ -101,7 +110,7 @@ def _anotar(db: AsyncSession, pedido: Pedido, usuario_id: int | None, observacao
     )  # fmt: skip
 
 
-async def _mudar_status(
+async def mudar_status(
     db: AsyncSession, pedido: Pedido, novo: StatusPedido, usuario_id: int | None,
     observacao: str | None = None,
 ) -> None:  # fmt: skip
@@ -115,7 +124,7 @@ async def _mudar_status(
     pedido.status = novo
 
 
-def _pagamento_atual(pedido: Pedido) -> Pagamento | None:
+def pagamento_atual(pedido: Pedido) -> Pagamento | None:
     return pedido.pagamentos[-1] if pedido.pagamentos else None
 
 
@@ -369,7 +378,7 @@ async def _confirmar_pagamento(
             usuario_id=usuario_id, pedido_id=pedido.id,
         )  # fmt: skip
     agora = agora_utc()
-    pagamento = _pagamento_atual(pedido)
+    pagamento = pagamento_atual(pedido)
     if pagamento:
         pagamento.status = StatusPagamento.APROVADO
         pagamento.aprovado_em = agora
@@ -377,7 +386,7 @@ async def _confirmar_pagamento(
         pagamento.observacao = observacao
     pedido.pago_em = agora
     pedido.expira_em = None
-    await _mudar_status(
+    await mudar_status(
         db, pedido, StatusPedido.PAGO, usuario_id, observacao or "Pagamento confirmado."
     )
     await auditoria.registrar(
@@ -403,65 +412,33 @@ async def confirmar_pagamento_manual(
 # ------------------------------------------------------------------------------- cancelamento
 
 
-async def _cancelar(
+async def cancelar_nao_pago(
     db: AsyncSession, pedido: Pedido, usuario_id: int | None, motivo: str, ctx_ip: str | None
 ) -> None:
-    """Cancela pedido NÃO pago e devolve a reserva ao estoque (RN-EST-05)."""
+    """Cancela pedido NÃO pago e devolve a reserva ao estoque (RN-EST-05).
+
+    Pedido já pago é cancelado com estorno em `posvenda.devolucoes.cancelar_pedido`.
+    """
     if pedido.status != StatusPedido.AGUARDANDO_PAGAMENTO:
         raise RegraNegocioErro(
-            "Só é possível cancelar por aqui pedidos aguardando pagamento. "
-            "Pedidos pagos são cancelados com estorno (disponível na próxima etapa).",
-            codigo="CANCELAMENTO_NAO_PERMITIDO",
+            "Este pedido não está aguardando pagamento.", codigo="CANCELAMENTO_NAO_PERMITIDO"
         )
     for item in pedido.itens:
         await movimentar(
             db, item.produto_id, TipoMovimentacao.LIBERACAO_RESERVA, item.quantidade,
             usuario_id=usuario_id, pedido_id=pedido.id,
         )  # fmt: skip
-    pagamento = _pagamento_atual(pedido)
+    pagamento = pagamento_atual(pedido)
     if pagamento:
         pagamento.status = StatusPagamento.CANCELADO
     pedido.cancelado_em = agora_utc()
     pedido.motivo_cancelamento = motivo
     pedido.expira_em = None
-    await _mudar_status(db, pedido, StatusPedido.CANCELADO, usuario_id, motivo)
+    await mudar_status(db, pedido, StatusPedido.CANCELADO, usuario_id, motivo)
     await auditoria.registrar(
         db, acao="PEDIDO_CANCELADO", usuario_id=usuario_id, entidade="pedidos",
         entidade_id=pedido.id, depois={"numero": pedido.numero, "motivo": motivo}, ip=ctx_ip,
     )  # fmt: skip
-
-
-async def cancelar_pelo_cliente(
-    db: AsyncSession, usuario: Usuario, numero: str, ctx: ContextoRequisicao
-) -> Pedido:
-    """RN-DEV-03: o cliente cancela pelo site o pedido ainda não pago."""
-    pedido = await obter_pedido_do_cliente(db, usuario, numero)
-    await _cancelar(db, pedido, usuario.id, "Cancelado pelo cliente.", ctx.ip)
-    await db.commit()
-    return await obter_pedido_do_cliente(db, usuario, numero)
-
-
-async def alterar_status_admin(
-    db: AsyncSession, admin: Usuario, pedido_id: int, novo: StatusPedido,
-    observacao: str | None, ctx: ContextoRequisicao,
-) -> Pedido:  # fmt: skip
-    """RF-ADM-09: mudanças manuais permitidas nesta etapa (as demais exigem NF-e/rastreio)."""
-    pedido = await obter_pedido_admin(db, pedido_id)
-    if novo == StatusPedido.CANCELADO:
-        await _cancelar(db, pedido, admin.id, observacao or "Cancelado pela loja.", ctx.ip)
-    elif novo == StatusPedido.EM_SEPARACAO:
-        await _mudar_status(db, pedido, novo, admin.id, observacao)
-        await auditoria.registrar(
-            db, acao="PEDIDO_EM_SEPARACAO", usuario_id=admin.id, entidade="pedidos",
-            entidade_id=pedido.id, ip=ctx.ip,
-        )  # fmt: skip
-    else:
-        raise RegraNegocioErro(
-            "Esta mudança de status ainda não está disponível pela tela.",
-            codigo="TRANSICAO_NAO_DISPONIVEL",
-        )
-    await db.commit()
-    return await obter_pedido_admin(db, pedido_id)
 
 
 async def salvar_observacao_interna(
@@ -508,7 +485,7 @@ async def expirar_pedidos(db: AsyncSession) -> int:
         if reivindicado.first() is None:
             continue  # outro processo já tratou este pedido
         pedido = await obter_pedido_admin(db, pedido_id)
-        await _cancelar(db, pedido, None, "Prazo de pagamento expirado.", None)
+        await cancelar_nao_pago(db, pedido, None, "Prazo de pagamento expirado.", None)
         await db.commit()
         cancelados += 1
     if cancelados:
@@ -519,7 +496,7 @@ async def expirar_pedidos(db: AsyncSession) -> int:
 # ------------------------------------------------------------------------------- comprovante
 
 
-def _validar_comprovante(conteudo: bytes) -> str:
+def validar_comprovante(conteudo: bytes) -> str:
     """Aceita PDF ou imagem (JPG/PNG/WebP), conferindo o conteúdo real do arquivo."""
     if conteudo.startswith(b"%PDF-"):
         return ".pdf"
@@ -543,7 +520,7 @@ async def enviar_comprovante(
     """O cliente informa que pagou (Pix manual/transferência): o pagamento fica EM ANÁLISE e o
     pedido deixa de expirar até o admin conferir (RN-PAG-03)."""
     pedido = await obter_pedido_do_cliente(db, usuario, numero)
-    pagamento = _pagamento_atual(pedido)
+    pagamento = pagamento_atual(pedido)
     if (
         pedido.status != StatusPedido.AGUARDANDO_PAGAMENTO
         or pagamento is None
@@ -554,7 +531,7 @@ async def enviar_comprovante(
         )
     if len(conteudo) > TAMANHO_MAXIMO_COMPROVANTE:
         raise DadosInvalidosErro("O comprovante deve ter no máximo 5 MB.")
-    extensao = await anyio.to_thread.run_sync(_validar_comprovante, conteudo)
+    extensao = await anyio.to_thread.run_sync(validar_comprovante, conteudo)
     nome = f"{uuid.uuid4().hex}{extensao}"
     pasta = anyio.Path(obter_configuracoes().pasta_comprovantes)
     await pasta.mkdir(parents=True, exist_ok=True)
@@ -563,7 +540,7 @@ async def enviar_comprovante(
     pagamento.comprovante_arquivo = nome
     pagamento.comprovante_enviado_em = agora_utc()
     pagamento.status = StatusPagamento.EM_ANALISE
-    _anotar(
+    anotar(
         db, pedido, usuario.id,
         "Comprovante de pagamento enviado. Aguardando conferência da loja.",
     )  # fmt: skip
@@ -633,7 +610,7 @@ async def processar_webhook(
     if status == "APROVADO" and pedido.status == StatusPedido.AGUARDANDO_PAGAMENTO:
         await _confirmar_pagamento(db, pedido, None, "Pagamento aprovado pelo gateway.", None)
     elif status == "RECUSADO":
-        atual = _pagamento_atual(pedido)
+        atual = pagamento_atual(pedido)
         if atual:
             atual.status = StatusPagamento.RECUSADO
     evento.processado_em = agora_utc()

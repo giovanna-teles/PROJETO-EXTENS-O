@@ -10,6 +10,13 @@ import {
   LinhaDoTempo,
   ValoresPedido,
 } from "../../componentes/pedidos/ComponentesPedido";
+import {
+  AlertasPosVenda,
+  SecaoDevolucoes,
+  SecaoEnvio,
+  SecaoEstornos,
+  SecaoNfe,
+} from "../../componentes/pedidos/PosVendaAdmin";
 import { Alerta } from "../../componentes/ui/Alerta";
 import { Botao } from "../../componentes/ui/Botao";
 import { Carregando } from "../../componentes/ui/Carregando";
@@ -31,7 +38,7 @@ import {
 } from "../../utilitarios/formatacao";
 
 type Mensagem = { tipo: "sucesso" | "erro"; texto: string } | null;
-type Acao = "confirmar" | "separar" | "cancelar" | null;
+type Acao = "confirmar" | "separar" | "enviar" | "entregar" | "cancelar" | null;
 
 const TEXTOS_ACAO: Record<
   Exclude<Acao, null>,
@@ -47,12 +54,30 @@ const TEXTOS_ACAO: Record<
     botao: "Mover para “Em separação”",
     rotulo: "Observação (opcional)",
   },
+  enviar: {
+    titulo: "Marcar como enviado",
+    botao: "Confirmar envio",
+    rotulo: "Observação (opcional)",
+  },
+  entregar: {
+    titulo: "Confirmar entrega",
+    botao: "Confirmar que o cliente recebeu",
+    rotulo: "Observação (opcional)",
+  },
   cancelar: {
     titulo: "Cancelar pedido",
-    botao: "Cancelar pedido e devolver ao estoque",
+    botao: "Cancelar pedido",
     rotulo: "Motivo do cancelamento",
   },
 };
+
+const STATUS_DA_ACAO = {
+  confirmar: "EM_SEPARACAO",
+  separar: "EM_SEPARACAO",
+  enviar: "ENVIADO",
+  entregar: "ENTREGUE",
+  cancelar: "CANCELADO",
+} as const;
 
 function documento(pedido: PedidoAdmin): string {
   const doc = pedido.cliente.documento;
@@ -81,17 +106,14 @@ function Acoes({
       setMensagem({ tipo: "erro", texto: "Informe o motivo do cancelamento." });
       return;
     }
+    if (acao === null) return;
     setEnviando(true);
     try {
       const texto = observacao || null;
       const atualizado =
         acao === "confirmar"
           ? await adminPedidos.confirmarPagamento(pedido.id, texto)
-          : await adminPedidos.alterarStatus(
-              pedido.id,
-              acao === "separar" ? "EM_SEPARACAO" : "CANCELADO",
-              texto,
-            );
+          : await adminPedidos.alterarStatus(pedido.id, STATUS_DA_ACAO[acao ?? "cancelar"], texto);
       aoAtualizar(atualizado);
       setMensagem({ tipo: "sucesso", texto: `Pedido agora está “${atualizado.status_nome}”.` });
       setAcao(null);
@@ -115,12 +137,17 @@ function Acoes({
   };
 
   const podeSeparar = pedido.proximos_status.includes("EM_SEPARACAO");
-  if (!aguardando && !podeSeparar)
+  const podeEnviar = pedido.proximos_status.includes("ENVIADO");
+  const podeEntregar = pedido.proximos_status.includes("ENTREGUE");
+  // RN-DEV-03: cancela enquanto não foi enviado (se pago, com estorno integral).
+  const podeCancelar = pedido.pode_cancelar;
+  const pago = !aguardando;
+  if (!aguardando && !podeSeparar && !podeEnviar && !podeEntregar && !podeCancelar)
     return (
       <div className="space-y-3">
         {mensagem && <Alerta tipo={mensagem.tipo}>{mensagem.texto}</Alerta>}
         <p className="text-slate-700">
-          Nenhuma ação disponível neste status. Envio, NF-e e devoluções chegam na Etapa 6.
+          Nenhuma mudança de status disponível. Estornos e devoluções aparecem nas seções abaixo.
         </p>
       </div>
     );
@@ -138,7 +165,9 @@ function Acoes({
             <Botao onClick={() => setAcao("confirmar")}>Confirmar pagamento</Botao>
           )}
           {podeSeparar && <Botao onClick={() => setAcao("separar")}>Iniciar separação</Botao>}
-          {aguardando && (
+          {podeEnviar && <Botao onClick={() => setAcao("enviar")}>Marcar como enviado</Botao>}
+          {podeEntregar && <Botao onClick={() => setAcao("entregar")}>Confirmar entrega</Botao>}
+          {podeCancelar && (
             <Botao variante="fantasma" onClick={() => setAcao("cancelar")}>
               Cancelar pedido
             </Botao>
@@ -161,6 +190,25 @@ function Acoes({
       ) : (
         <form onSubmit={executar} aria-label={TEXTOS_ACAO[acao].titulo} className="space-y-3">
           <h3 className="font-bold">{TEXTOS_ACAO[acao].titulo}</h3>
+          {acao === "cancelar" && pago && (
+            <p className="text-sm text-slate-700">
+              O pedido já foi pago: o estoque volta para a venda e fica registrado um estorno
+              integral de <strong>{formatarMoeda(pedido.total_centavos)}</strong>. Se o pagamento
+              foi por Pix (chave) ou transferência, o cliente informa a chave Pix para receber.
+            </p>
+          )}
+          {acao === "enviar" && (
+            <p className="text-sm text-slate-700">
+              Exige NF-e autorizada e código de rastreio (RN-PED-04). O cliente passa a ver o
+              rastreio em “Meus pedidos”.
+            </p>
+          )}
+          {acao === "entregar" && (
+            <p className="text-sm text-slate-700">
+              A data de hoje passa a contar os prazos de devolução do cliente (7 dias para
+              arrependimento).
+            </p>
+          )}
           {acao === "confirmar" && (
             <p className="text-sm text-slate-700">
               Confira no extrato bancário se o valor de{" "}
@@ -242,7 +290,7 @@ function ObservacaoInterna({
   );
 }
 
-/** RF-ADM-08/09: detalhe do pedido, conferência de pagamento e mudança de status. */
+/** RF-ADM-08..12: detalhe do pedido, pagamento, status, NF-e, envio, estornos e devoluções. */
 export function PaginaPedidoAdmin() {
   const id = Number(useParams().id);
   const {
@@ -279,8 +327,16 @@ export function PaginaPedidoAdmin() {
             <h2 id="titulo-acoes" className="mb-3 text-xl font-bold text-primaria-900">
               Ações
             </h2>
-            <Acoes pedido={pedido} aoAtualizar={definirDados} />
+            <div className="space-y-3">
+              <AlertasPosVenda pedido={pedido} />
+              <Acoes pedido={pedido} aoAtualizar={definirDados} />
+            </div>
           </section>
+
+          <SecaoNfe pedido={pedido} aoAtualizar={definirDados} />
+          <SecaoEnvio pedido={pedido} aoAtualizar={definirDados} />
+          <SecaoEstornos pedido={pedido} aoAtualizar={definirDados} />
+          <SecaoDevolucoes pedido={pedido} aoAtualizar={definirDados} />
 
           <section
             aria-labelledby="titulo-pagamento"

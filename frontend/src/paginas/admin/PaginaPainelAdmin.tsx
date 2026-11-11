@@ -5,6 +5,7 @@ import { useCarregar } from "../../hooks/useCarregar";
 import { useTituloPagina } from "../../hooks/useTituloPagina";
 import { adminCatalogo } from "../../servicos/catalogo";
 import { adminPedidos } from "../../servicos/pedidos";
+import { adminPosVenda } from "../../servicos/posvenda";
 
 const ATALHOS = [
   {
@@ -44,6 +45,9 @@ export function PaginaPainelAdmin() {
     [],
   );
   const aguardandoConferencia = emAnalise.dados?.total ?? 0;
+  const posVenda = useCarregar((signal) => adminPosVenda.pendencias(signal), []);
+  const devolucoesSolicitadas = posVenda.dados?.devolucoes_solicitadas ?? 0;
+  const estornosPendentes = posVenda.dados?.estornos_pendentes ?? 0;
 
   return (
     <section aria-labelledby="titulo-painel">
@@ -57,6 +61,23 @@ export function PaginaPainelAdmin() {
           conferência.{" "}
           <Link to="/admin/pedidos?em_analise=1" className="font-semibold underline">
             Conferir pagamentos
+          </Link>
+        </p>
+      )}
+      {(devolucoesSolicitadas > 0 || estornosPendentes > 0) && (
+        <p className="mt-4 rounded-lg border-l-4 border-secundaria-500 bg-secundaria-100 px-4 py-3 text-slate-900">
+          {devolucoesSolicitadas > 0 && (
+            <>
+              <strong>{devolucoesSolicitadas} devolução(ões)</strong> aguardando análise.{" "}
+            </>
+          )}
+          {estornosPendentes > 0 && (
+            <>
+              <strong>{estornosPendentes} estorno(s)</strong> a fazer.{" "}
+            </>
+          )}
+          <Link to="/admin/pos-venda" className="font-semibold underline">
+            Ver pós-venda
           </Link>
         </p>
       )}

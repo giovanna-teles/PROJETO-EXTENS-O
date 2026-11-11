@@ -55,7 +55,7 @@ def test_assinatura_hmac() -> None:
 def test_validar_comprovante() -> None:
     from testes.fabricas import imagem_png  # noqa: PLC0415
 
-    assert servico._validar_comprovante(b"%PDF-1.7 ...") == ".pdf"
-    assert servico._validar_comprovante(imagem_png()) == ".png"
+    assert servico.validar_comprovante(b"%PDF-1.7 ...") == ".pdf"
+    assert servico.validar_comprovante(imagem_png()) == ".png"
     with pytest.raises(DadosInvalidosErro):
-        servico._validar_comprovante(b"GIF89a....")
+        servico.validar_comprovante(b"GIF89a....")

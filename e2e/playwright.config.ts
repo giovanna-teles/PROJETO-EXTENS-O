@@ -23,6 +23,9 @@ const navegadores = [
 export default defineConfig({
   testDir: "./testes",
   fullyParallel: true,
+  // Notebook de 4 núcleos: com 4 navegadores simultâneos + o servidor, o WebKit estoura o tempo
+  // de vez em quando. 3 em paralelo mantém a suíte estável sem esconder falhas com repetições.
+  workers: 3,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: [["list"], ["html", { open: "never", outputFolder: "relatorio" }]],
@@ -66,6 +69,11 @@ export default defineConfig({
       GATEWAY_PAGAMENTO: "simulado",
       WEBHOOK_SEGREDO: "segredo-somente-e2e",
       INTERVALO_TAREFAS_SEGUNDOS: "30",
+      // Pós-venda (Etapa 6): NF-e e etiquetas SIMULADAS (sem valor fiscal; bloqueadas em produção).
+      PASTA_DOCUMENTOS: path.join(PASTA_DADOS, "documentos"),
+      PROVEDOR_NFE: "simulado",
+      ETIQUETAS_SIMULADAS: "true",
+      MELHOR_ENVIO_TOKEN: "",
       URL_PUBLICA: URL_BASE,
       // Vários navegadores rodam em paralelo a partir do mesmo IP.
       LIMITE_CADASTROS_POR_MINUTO: "1000",

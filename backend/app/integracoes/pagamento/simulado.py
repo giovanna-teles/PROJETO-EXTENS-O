@@ -18,3 +18,6 @@ class GatewaySimulado:
         id_externo = f"sim_{uuid.uuid4().hex}"
         codigo = f"00020126SIMULADO-{referencia}-{valor_centavos}-NAO-PAGAR"
         return CobrancaCriada(provedor=self.nome, id_externo=id_externo, pix_copia_e_cola=codigo)
+
+    async def estornar(self, id_pagamento: str, valor_centavos: int) -> str:
+        return f"sim_estorno_{uuid.uuid4().hex}"

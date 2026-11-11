@@ -11,6 +11,9 @@ from typing import Any
 from sqlalchemy import JSON, CheckConstraint, ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+# Importado de verdade (não só para tipagem): o mapeamento das relações abaixo precisa das
+# classes registradas. O módulo do pós-venda não importa este, então não há ciclo.
+from app.modulos.posvenda.modelos import Devolucao, Envio, Estorno, NotaFiscal
 from app.nucleo.banco import Base, ComDatasMixin, DataHoraUTC, agora_utc
 
 
@@ -36,6 +39,7 @@ class StatusPagamento(StrEnum):
     APROVADO = "APROVADO"
     RECUSADO = "RECUSADO"
     CANCELADO = "CANCELADO"
+    ESTORNADO = "ESTORNADO"  # valor integral devolvido (pedido pago cancelado)
 
 
 class Pedido(ComDatasMixin, Base):
@@ -91,6 +95,8 @@ class Pedido(ComDatasMixin, Base):
     # Datas e controle
     expira_em: Mapped[datetime | None] = mapped_column(DataHoraUTC, index=True)
     pago_em: Mapped[datetime | None] = mapped_column(DataHoraUTC)
+    enviado_em: Mapped[datetime | None] = mapped_column(DataHoraUTC)
+    entregue_em: Mapped[datetime | None] = mapped_column(DataHoraUTC)  # início dos prazos do CDC
     cancelado_em: Mapped[datetime | None] = mapped_column(DataHoraUTC)
     motivo_cancelamento: Mapped[str | None] = mapped_column(String(255))
     observacao_interna: Mapped[str | None] = mapped_column(String(1000))
@@ -103,6 +109,11 @@ class Pedido(ComDatasMixin, Base):
         order_by="HistoricoStatusPedido.id", lazy="raise"
     )
     pagamentos: Mapped[list["Pagamento"]] = relationship(order_by="Pagamento.id", lazy="raise")
+    # Pós-venda (Etapa 6)
+    envio: Mapped["Envio | None"] = relationship(lazy="raise", uselist=False)
+    notas_fiscais: Mapped[list["NotaFiscal"]] = relationship(order_by="NotaFiscal.id", lazy="raise")
+    estornos: Mapped[list["Estorno"]] = relationship(order_by="Estorno.id", lazy="raise")
+    devolucoes: Mapped[list["Devolucao"]] = relationship(order_by="Devolucao.id", lazy="raise")
 
 
 class ItemPedido(ComDatasMixin, Base):

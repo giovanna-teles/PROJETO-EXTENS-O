@@ -9,7 +9,6 @@ from app.compartilhado.esquemas import Pagina, ParametrosPaginacao, obter_pagina
 from app.modulos.autenticacao.dependencias import AdminLogado, UsuarioLogado
 from app.modulos.pedidos import servico
 from app.modulos.pedidos.esquemas import (
-    AlterarStatus,
     ConfirmarPagamento,
     NovoPedido,
     ObservacaoInterna,
@@ -76,13 +75,6 @@ async def detalhar(numero: str, autenticado: UsuarioLogado, db: BancoDados) -> P
     return pedido_saida(await servico.obter_pedido_do_cliente(db, autenticado.usuario, numero))
 
 
-@roteador.post("/pedidos/{numero}/cancelar", summary="Cancela um pedido ainda não pago")
-async def cancelar(
-    numero: str, autenticado: UsuarioLogado, db: BancoDados, ctx: Contexto
-) -> PedidoSaida:
-    return pedido_saida(await servico.cancelar_pelo_cliente(db, autenticado.usuario, numero, ctx))
-
-
 @roteador.post("/pedidos/{numero}/comprovante", summary="Envia o comprovante de pagamento")
 async def enviar_comprovante(
     numero: str,
@@ -131,16 +123,6 @@ async def confirmar_pagamento(
 ) -> PedidoAdminSaida:
     pedido = await servico.confirmar_pagamento_manual(
         db, admin.usuario, pedido_id, dados.observacao, ctx
-    )
-    return pedido_admin_saida(pedido)
-
-
-@roteador.post("/admin/pedidos/{pedido_id}/status", summary="Muda o status do pedido")
-async def alterar_status(
-    pedido_id: int, dados: AlterarStatus, admin: AdminLogado, db: BancoDados, ctx: Contexto
-) -> PedidoAdminSaida:
-    pedido = await servico.alterar_status_admin(
-        db, admin.usuario, pedido_id, StatusPedido(dados.status), dados.observacao, ctx
     )
     return pedido_admin_saida(pedido)
 

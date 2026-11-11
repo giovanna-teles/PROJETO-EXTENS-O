@@ -2,7 +2,7 @@
 
 Sistema de vendas online de correias para maquinário, com gestão de estoque, pedidos, envios, NF-e e financeiro.
 
-> **Status:** Etapa 5 (pedidos e pagamentos) concluída. Próxima: Etapa 6, envio, NF-e e pós-venda.
+> **Status:** Etapa 6 (envio, NF-e e pós-venda) concluída. Próxima: Etapa 7, e-mails.
 
 ## Pré-requisitos (já instalados neste computador)
 | Ferramenta | Versão |
@@ -51,6 +51,21 @@ Ele só roda com o catálogo vazio, então não duplica nem apaga nada. **Atenç
 | **Pix automático** | Precisa de um gateway contratado (pendência P-06). Para testes existe um gateway **simulado** (`GATEWAY_PAGAMENTO=simulado` + `WEBHOOK_SEGREDO` no `.env`), bloqueado em produção. |
 
 Pedido não pago no prazo (configurável) é cancelado automaticamente e o estoque reservado volta para a venda. Pedido com comprovante enviado não expira: aguarda a sua conferência. O painel do admin avisa quando há comprovantes esperando.
+
+### 2.3 Envio, NF-e e pós-venda
+Preencha antes **Admin → Configurações → Dados da empresa**. Esses dados identificam o emitente da NF-e, o remetente das etiquetas e aparecem na página pública *Trocas, devoluções e contato*.
+
+| Etapa do pedido | O que fazer em **Admin → Pedidos → (pedido)** |
+|---|---|
+| Em separação | **NF-e:** emita pelo emissor configurado, ou emita fora (emissor da SEFAZ ou contador) e **anexe o XML** autorizado. O sistema lê a chave e confere o cliente. |
+| Em separação | **Etiqueta:** gere pelo Melhor Envio (precisa de `MELHOR_ENVIO_TOKEN` e de frete cotado por ele) ou compre fora e **informe o código de rastreio**. |
+| Enviado / Entregue | **Marcar como enviado** exige NF-e e rastreio. **Confirmar entrega** inicia os prazos de devolução; com o Melhor Envio, a entrega é confirmada automaticamente pelo rastreio. |
+| Cancelado (já pago) | O cliente cancela sozinho até o envio. Faça o Pix para a chave que ele informou e clique em **Registrar estorno feito**, anexando o comprovante. |
+| Devolução | **Aprovar** (com as instruções de postagem; o frete de retorno é da loja) → **Registrar recebimento** (o produto volta ao estoque ou é registrado como perda) → **Registrar estorno feito**. |
+
+A lista **Admin → Pós-venda** mostra os estornos a fazer e as devoluções. O painel avisa quando há pendências.
+
+> **Desenvolvimento:** `PROVEDOR_NFE=simulado` e `ETIQUETAS_SIMULADAS=true` no `.env` geram NF-e e etiquetas **sem valor fiscal**, bloqueadas em produção. O provedor real de NF-e entra com a pendência P-07.
 
 ### 3. Rodar o sistema
 ```powershell

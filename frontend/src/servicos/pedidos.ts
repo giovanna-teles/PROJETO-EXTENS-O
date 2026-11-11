@@ -1,4 +1,5 @@
 import { api, montarQuery } from "./api";
+import type { PosVendaAdmin, PosVendaCliente } from "./posvenda";
 import type { Pagina } from "./tipos";
 
 export type StatusPedido =
@@ -10,7 +11,8 @@ export type StatusPedido =
   | "CANCELADO"
   | "DEVOLVIDO";
 
-export type StatusPagamento = "PENDENTE" | "EM_ANALISE" | "APROVADO" | "RECUSADO" | "CANCELADO";
+export type StatusPagamento =
+  "PENDENTE" | "EM_ANALISE" | "APROVADO" | "RECUSADO" | "CANCELADO" | "ESTORNADO";
 
 export interface FormaPagamento {
   codigo: string;
@@ -20,6 +22,7 @@ export interface FormaPagamento {
 }
 
 export interface ItemPedidoDetalhe {
+  id: number;
   produto_id: number;
   sku: string;
   nome: string;
@@ -62,6 +65,8 @@ export interface Pedido {
   criado_em: string;
   expira_em: string | null;
   pago_em: string | null;
+  enviado_em: string | null;
+  entregue_em: string | null;
   cancelado_em: string | null;
   motivo_cancelamento: string | null;
   itens: ItemPedidoDetalhe[];
@@ -91,6 +96,7 @@ export interface Pedido {
   historico: EventoHistorico[];
   pode_cancelar: boolean;
   pode_enviar_comprovante: boolean;
+  posvenda: PosVendaCliente;
 }
 
 export interface PedidoResumo {
@@ -118,6 +124,7 @@ export interface PedidoAdmin extends Pedido {
   pagamento_id: number | null;
   proximos_status: StatusPedido[];
   simulacao_disponivel: boolean;
+  posvenda_admin: PosVendaAdmin;
 }
 
 export interface PedidoAdminResumo extends PedidoResumo {
@@ -158,6 +165,7 @@ export const NOMES_STATUS_PAGAMENTO: Record<StatusPagamento, string> = {
   APROVADO: "Aprovado",
   RECUSADO: "Recusado",
   CANCELADO: "Cancelado",
+  ESTORNADO: "Estornado",
 };
 
 export const NOMES_STATUS_PEDIDO: Record<StatusPedido, string> = {
@@ -213,8 +221,11 @@ export const adminPedidos = {
   obter: (id: number, signal?: AbortSignal) => api.get<PedidoAdmin>(`/admin/pedidos/${id}`, signal),
   confirmarPagamento: (id: number, observacao: string | null) =>
     api.post<PedidoAdmin>(`/admin/pedidos/${id}/confirmar-pagamento`, { observacao }),
-  alterarStatus: (id: number, status: "EM_SEPARACAO" | "CANCELADO", observacao: string | null) =>
-    api.post<PedidoAdmin>(`/admin/pedidos/${id}/status`, { status, observacao }),
+  alterarStatus: (
+    id: number,
+    status: "EM_SEPARACAO" | "CANCELADO" | "ENVIADO" | "ENTREGUE",
+    observacao: string | null,
+  ) => api.post<PedidoAdmin>(`/admin/pedidos/${id}/status`, { status, observacao }),
   salvarObservacao: (id: number, texto: string | null) =>
     api.put<PedidoAdmin>(`/admin/pedidos/${id}/observacao`, { texto }),
   simularPagamento: (id: number, status: "APROVADO" | "RECUSADO") =>

@@ -19,6 +19,7 @@ from app.modulos.pedidos.modelos import (
     Pagamento,
     Pedido,
 )
+from app.modulos.posvenda.modelos import Devolucao, Envio, Estorno, ItemDevolucao, NotaFiscal
 from app.modulos.sistema.modelos import Sequencia
 from app.modulos.usuarios.modelos import Consentimento, Endereco, Usuario
 from app.nucleo.banco import Base
@@ -30,17 +31,22 @@ __all__ = [
     "Configuracao",
     "Consentimento",
     "Cupom",
+    "Devolucao",
     "Endereco",
+    "Envio",
+    "Estorno",
     "EventoWebhook",
     "FaixaDescontoQuantidade",
     "FaixaFrete",
     "HistoricoStatusPedido",
     "ImagemProduto",
     "ItemCarrinho",
+    "ItemDevolucao",
     "ItemPedido",
     "LogAuditoria",
     "Marca",
     "MovimentacaoEstoque",
+    "NotaFiscal",
     "Pagamento",
     "Pedido",
     "Produto",

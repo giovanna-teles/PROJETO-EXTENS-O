@@ -72,7 +72,17 @@ class Configuracoes(BaseSettings):
     # ---- Pagamentos (ADR-06). "simulado" só existe fora da produção (desenvolvimento/testes).
     gateway_pagamento: Literal["nenhum", "simulado"] = "nenhum"
     webhook_segredo: str | None = None  # segredo HMAC para validar avisos do gateway (RN-PAG-05)
-    intervalo_tarefas_segundos: int = 60  # tarefas automáticas (expiração de pedidos)
+    intervalo_tarefas_segundos: int = 60  # tarefas automáticas (expiração de pedidos, rastreio)
+
+    # ---- Pós-venda (Etapa 6). Documentos PRIVADOS: XML/DANFE da NF-e, etiquetas e comprovantes
+    # de estorno — ficam fora da pasta pública e só saem por rotas autenticadas.
+    pasta_documentos: Path = RAIZ_PROJETO / "dados" / "documentos"
+    # NF-e (RN-NFE-02): "simulado" gera notas SEM VALOR FISCAL, só fora da produção. O provedor
+    # real (Focus NFe, NFE.io, PlugNotas…) entra quando a PO definir (pendência P-07).
+    provedor_nfe: Literal["nenhum", "simulado"] = "nenhum"
+    # Etiquetas: com MELHOR_ENVIO_TOKEN usa o Melhor Envio; "etiquetas_simuladas" é só para
+    # desenvolvimento/testes. Sem nenhum dos dois, o admin informa o rastreio à mão.
+    etiquetas_simuladas: bool = False
 
     # ---- Integrações (adaptadores — ADR-06)
     provedor_email: Literal["console"] = "console"

@@ -11,6 +11,11 @@ export function Rodape() {
         <nav aria-label="Documentos legais">
           <ul className="flex flex-wrap gap-4">
             <li>
+              <Link to="/trocas-e-devolucoes" className="underline hover:text-white">
+                Trocas, devoluções e contato
+              </Link>
+            </li>
+            <li>
               <Link to="/termos-de-uso" className="underline hover:text-white">
                 Termos de Uso
               </Link>

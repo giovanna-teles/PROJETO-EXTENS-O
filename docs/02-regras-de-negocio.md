@@ -82,7 +82,14 @@ Baseado no **CDC (Lei 8.078/1990)** e no **Decreto 7.962/2013 (comércio eletrô
 | RN-DEV-08 | Fluxo da devolução: `SOLICITADA → APROVADA → PRODUTO_RECEBIDO → ESTORNADA` (ou `RECUSADA`, com justificativa obrigatória). Ao estornar, o pedido vai para `DEVOLVIDO`, o estoque é atualizado (RN-EST-03/08) e o financeiro registra a devolução da receita. | [PROP] |
 | RN-DEV-09 | O site deve exibir na página de políticas: razão social, CNPJ, endereço, canal de atendimento e política de troca. | Dec. 7.962 art. 2º |
 
-> ⚠️ **Pendência jurídica:** quando o cliente PJ compra a correia como **insumo** (não é destinatário final), o CDC pode não se aplicar. Proposta: aplicar a mesma política a todos por simplicidade e boa prática comercial. **Validar com a PO/contador.**
+> ✅ **Decidido pela PO (11/11/2026 — P-04):** a mesma política vale para PF e PJ, mesmo quando o PJ compra a correia como insumo.
+
+| ID | Regra (decisões da PO de 11/11/2026) | Origem |
+|---|---|---|
+| RN-DEV-10 | Estorno de Pix pela chave ou transferência: o cliente informa uma **chave Pix** (guardada cifrada), o admin faz o Pix e registra o estorno **anexando o comprovante**. Pagamento por gateway: o estorno é pedido ao próprio gateway. | [PO] |
+| RN-DEV-11 | Devolução **parcial** por item e quantidade. O pedido só vira `DEVOLVIDO` quando todas as unidades forem devolvidas e estornadas; até lá continua `ENTREGUE`. | [PO] |
+| RN-DEV-12 | Frete de retorno: ao aprovar a devolução, o admin escreve as **instruções de envio** (ex.: código de postagem reversa), que o cliente vê em "Meus pedidos". | [PO] |
+| RN-DEV-13 | Valor do estorno da devolução: sugerido pelo sistema (parte paga pelos itens; o frete de ida entra quando a devolução completa o pedido) e ajustável pelo admin, nunca acima do valor ainda não estornado. | [PROP] P-16 |
 
 ## 7. Pagamento
 | ID | Regra | Origem |

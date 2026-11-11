@@ -207,7 +207,9 @@ test.describe("Cupom", () => {
     await expect(
       page.getByText(`${codigo} aplicado`, { exact: false }),
     ).toBeVisible();
-    await expect(page.getByText(`Cupom ${codigo}`, { exact: true })).toBeVisible();
+    await expect(
+      page.getByText(`Cupom ${codigo}`, { exact: true }),
+    ).toBeVisible();
     await page.getByRole("button", { name: "Remover cupom" }).click();
     await expect(page.getByLabel("Cupom de desconto")).toBeVisible();
     await contexto.close();
@@ -221,6 +223,8 @@ test.describe("Cupom", () => {
     ).toBeVisible();
     await abrirProdutoComEstoque(page);
     await page.getByRole("button", { name: "Adicionar ao carrinho" }).click();
+    // Espera o servidor gravar o item antes de abrir o carrinho (senão chega vazio).
+    await expect(page.getByText(/adicionada\(s\) ao carrinho/)).toBeVisible();
     await page.goto("/carrinho");
     await page.getByLabel("Cupom de desconto").fill("NAOEXISTE");
     await page.getByRole("button", { name: "Aplicar" }).click();

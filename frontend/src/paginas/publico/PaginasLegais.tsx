@@ -1,6 +1,11 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router";
 
+import { Carregando } from "../../componentes/ui/Carregando";
+import { useCarregar } from "../../hooks/useCarregar";
 import { useTituloPagina } from "../../hooks/useTituloPagina";
+import { posVendaApi } from "../../servicos/posvenda";
+import { formatarCep, formatarCnpj, formatarTelefone } from "../../utilitarios/formatacao";
 
 /**
  * RASCUNHOS dos documentos legais (versão 1.0), redigidos pela equipe técnica a partir dos
@@ -53,7 +58,13 @@ export function PaginaTermos() {
         Contas usadas de forma fraudulenta ou abusiva podem ser bloqueadas, com registro do motivo.
       </p>
       <h2>5. Contato</h2>
-      <p>Dados da empresa e canal de atendimento: a definir (pendente de informação da empresa).</p>
+      <p>
+        Dados da empresa e canal de atendimento: veja a página{" "}
+        <Link to="/trocas-e-devolucoes" className="font-semibold text-primaria-700 underline">
+          Trocas, devoluções e contato
+        </Link>
+        .
+      </p>
     </Documento>
   );
 }
@@ -72,6 +83,10 @@ export function PaginaPrivacidade() {
           Pessoa jurídica: razão social, CNPJ, inscrição estadual, responsável, e-mail e telefone.
         </li>
         <li>Endereços de entrega e registros de acesso (data, hora e IP), por segurança.</li>
+        <li>
+          Chave Pix informada por você para receber um estorno (guardada de forma cifrada e usada só
+          para essa devolução de valores).
+        </li>
       </ul>
       <h2>2. Finalidades e bases legais</h2>
       <ul>
@@ -92,6 +107,84 @@ export function PaginaPrivacidade() {
       </p>
       <h2>5. Encarregado de dados (DPO)</h2>
       <p>Nome e contato: a definir (pendência P-10).</p>
+    </Documento>
+  );
+}
+
+/** Dec. 7.962/2013 art. 2º (RN-DEV-09): identificação da empresa e canal de atendimento. */
+function IdentificacaoEmpresa() {
+  const { dados, carregando } = useCarregar((signal) => posVendaApi.empresa(signal), []);
+  if (carregando && !dados) return <Carregando />;
+  if (!dados?.razao_social) {
+    return <p>Dados da empresa: em cadastro pela loja (pendência P-09).</p>;
+  }
+  return (
+    <address className="not-italic">
+      <strong>{dados.razao_social}</strong>
+      {dados.nome_fantasia && <> ({dados.nome_fantasia})</>}
+      <br />
+      {dados.cnpj && (
+        <>
+          CNPJ {formatarCnpj(dados.cnpj)}
+          <br />
+        </>
+      )}
+      {dados.logradouro && (
+        <>
+          {dados.logradouro}, {dados.numero}
+          {dados.complemento ? ` — ${dados.complemento}` : ""} · {dados.bairro} · {dados.cidade}/
+          {dados.uf}
+          {dados.cep ? ` · CEP ${formatarCep(dados.cep)}` : ""}
+          <br />
+        </>
+      )}
+      {dados.telefone && (
+        <>
+          Telefone: {formatarTelefone(dados.telefone)}
+          <br />
+        </>
+      )}
+      {dados.email_atendimento && <>E-mail: {dados.email_atendimento}</>}
+    </address>
+  );
+}
+
+export function PaginaTrocasDevolucoes() {
+  return (
+    <Documento titulo="Trocas, devoluções e contato">
+      <p>
+        Seguimos o Código de Defesa do Consumidor (Lei 8.078/1990) e o Decreto 7.962/2013 do
+        comércio eletrônico. A mesma política vale para pessoas físicas e empresas.
+      </p>
+      <h2>1. Cancelar antes do envio</h2>
+      <p>
+        Enquanto o pedido não for enviado, você cancela em “Minha conta → Pedidos”. Se já pagou, o
+        valor é devolvido integralmente: no Pix pela chave ou transferência, você informa uma chave
+        Pix para receber; no Pix automático, o valor volta pelo mesmo meio.
+      </p>
+      <h2>2. Desistência da compra (arrependimento)</h2>
+      <p>
+        Até 7 dias corridos após o recebimento, sem precisar justificar (CDC, art. 49). Devolvemos o
+        valor pago, inclusive o frete de ida, e o frete de retorno é por nossa conta: depois de
+        aprovar a solicitação, enviamos as instruções de postagem.
+      </p>
+      <h2>3. Produto com defeito</h2>
+      <p>
+        A correia é um bem durável: você tem 90 dias para reclamar, contados do recebimento (defeito
+        aparente) ou da data em que percebeu o defeito (defeito oculto) — CDC, art. 26. Se o
+        problema não for resolvido em até 30 dias, você escolhe entre a troca, a devolução do valor
+        ou o abatimento proporcional do preço (CDC, art. 18).
+      </p>
+      <h2>4. Como solicitar</h2>
+      <ul>
+        <li>
+          Em “Minha conta → Pedidos”, abra o pedido entregue e clique em “Solicitar devolução”.
+        </li>
+        <li>Você pode devolver só alguns itens ou parte das unidades.</li>
+        <li>A solicitação é confirmada na hora e você acompanha cada etapa pela mesma página.</li>
+      </ul>
+      <h2>5. Identificação da loja e atendimento</h2>
+      <IdentificacaoEmpresa />
     </Documento>
   );
 }

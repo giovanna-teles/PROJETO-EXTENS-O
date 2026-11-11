@@ -1,4 +1,17 @@
 import type { Pedido, PedidoAdmin } from "../servicos/pedidos";
+import type { PosVendaCliente } from "../servicos/posvenda";
+
+export const POSVENDA_VAZIO: PosVendaCliente = {
+  envio: null,
+  notas_fiscais: [],
+  estornos: [],
+  devolucoes: [],
+  cancelamento_exige_chave_pix: false,
+  pode_solicitar_devolucao: false,
+  arrependimento_ate: null,
+  itens_devolviveis: [],
+  devolucao_exige_chave_pix: true,
+};
 
 /** Pedido de exemplo (Pix pela chave, aguardando pagamento) para os testes de tela. */
 export const PEDIDO_EXEMPLO: Pedido = {
@@ -8,10 +21,13 @@ export const PEDIDO_EXEMPLO: Pedido = {
   criado_em: "2026-11-11T13:00:00Z",
   expira_em: "2026-11-11T13:30:00Z",
   pago_em: null,
+  enviado_em: null,
+  entregue_em: null,
   cancelado_em: null,
   motivo_cancelamento: null,
   itens: [
     {
+      id: 11,
       produto_id: 1,
       sku: "ELC-A32",
       nome: "Correia A32",
@@ -64,6 +80,7 @@ export const PEDIDO_EXEMPLO: Pedido = {
   ],
   pode_cancelar: true,
   pode_enviar_comprovante: true,
+  posvenda: POSVENDA_VAZIO,
 };
 
 export const PEDIDO_ADMIN_EXEMPLO: PedidoAdmin = {
@@ -81,4 +98,21 @@ export const PEDIDO_ADMIN_EXEMPLO: PedidoAdmin = {
   pagamento_id: 7,
   proximos_status: ["CANCELADO", "PAGO"],
   simulacao_disponivel: false,
+  posvenda_admin: {
+    envio: null,
+    notas_fiscais: [],
+    estornos: [],
+    devolucoes: [],
+    acoes: {
+      emissor_nfe: null,
+      pode_emitir_nfe: false,
+      pode_anexar_nfe_venda: false,
+      pode_anexar_nfe_devolucao: false,
+      emissor_etiquetas: null,
+      pode_gerar_etiqueta: false,
+      pode_informar_rastreio: false,
+      pode_atualizar_rastreio: false,
+    },
+    alertas: [],
+  },
 };

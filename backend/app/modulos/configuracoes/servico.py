@@ -6,11 +6,11 @@ o administrador decide os valores na tela de Configurações.
 
 from typing import Annotated, Literal
 
-from pydantic import Field
+from pydantic import EmailStr, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.compartilhado.esquemas import EsquemaEntrada
-from app.compartilhado.validadores import Cep
+from app.compartilhado.validadores import Cep, Cnpj, InscricaoEstadual, Telefone, Uf
 from app.modulos.auditoria import servico as auditoria
 from app.modulos.catalogo.cache import CacheTTL
 from app.modulos.configuracoes.modelos import Configuracao
@@ -78,6 +78,76 @@ async def salvar_configuracoes_pagamento(
         db, acao="CONFIGURACOES_PAGAMENTO_ALTERADAS", usuario_id=admin_id,
         entidade="configuracoes", entidade_id=CHAVE_PAGAMENTO,
         depois=dados.model_dump(exclude={"pix_chave", "transferencia_instrucoes"}), ip=ctx.ip,
+    )  # fmt: skip
+    await db.commit()
+    _cache.limpar()
+    return dados
+
+
+CHAVE_EMPRESA = "empresa"
+
+
+class ConfiguracoesEmpresa(EsquemaEntrada):
+    """Dados da empresa (pendência P-09): emitente da NF-e, remetente das etiquetas e
+    identificação obrigatória do site (Dec. 7.962/2013 art. 2º — RN-DEV-09).
+
+    Tudo começa vazio: nenhum dado é inventado. O regime tributário e a série da NF-e devem
+    ser confirmados pelo contador (RN-NFE-04).
+    """
+
+    razao_social: Annotated[str, Field(max_length=150)] | None = None
+    nome_fantasia: Annotated[str, Field(max_length=150)] | None = None
+    cnpj: Cnpj | None = None
+    inscricao_estadual: InscricaoEstadual | None = None
+    regime_tributario: (
+        Literal["SIMPLES_NACIONAL", "SIMPLES_EXCESSO_SUBLIMITE", "REGIME_NORMAL"] | None
+    ) = None
+    telefone: Telefone | None = None
+    email_atendimento: EmailStr | None = None
+    cep: Cep | None = None
+    logradouro: Annotated[str, Field(max_length=200)] | None = None
+    numero: Annotated[str, Field(max_length=20)] | None = None
+    complemento: Annotated[str, Field(max_length=100)] | None = None
+    bairro: Annotated[str, Field(max_length=100)] | None = None
+    cidade: Annotated[str, Field(max_length=100)] | None = None
+    uf: Uf | None = None
+    nfe_serie: Annotated[int, Field(ge=1, le=889)] = 1
+
+    @property
+    def completa(self) -> bool:
+        """Dados mínimos para emitir NF-e real e gerar etiqueta."""
+        return all(
+            (self.razao_social, self.cnpj, self.inscricao_estadual, self.regime_tributario,
+             self.telefone, self.email_atendimento, self.cep, self.logradouro, self.numero,
+             self.bairro, self.cidade, self.uf)
+        )  # fmt: skip
+
+
+async def obter_configuracoes_empresa(db: AsyncSession) -> ConfiguracoesEmpresa:
+    if (em_cache := _cache.obter(CHAVE_EMPRESA)) is not None:
+        return em_cache  # type: ignore[no-any-return]
+    registro = await db.get(Configuracao, CHAVE_EMPRESA)
+    config = (
+        ConfiguracoesEmpresa.model_validate(registro.valor) if registro else ConfiguracoesEmpresa()
+    )
+    _cache.guardar(CHAVE_EMPRESA, config)
+    return config
+
+
+async def salvar_configuracoes_empresa(
+    db: AsyncSession, dados: ConfiguracoesEmpresa, admin_id: int, ctx: ContextoRequisicao
+) -> ConfiguracoesEmpresa:
+    registro = await db.get(Configuracao, CHAVE_EMPRESA)
+    antes = registro.valor if registro else None
+    valor = dados.model_dump(mode="json")
+    if registro is None:
+        db.add(Configuracao(chave=CHAVE_EMPRESA, valor=valor))
+    else:
+        registro.valor = valor
+    # Dados públicos da empresa (aparecem no site): podem ir para a auditoria.
+    await auditoria.registrar(
+        db, acao="CONFIGURACOES_EMPRESA_ALTERADAS", usuario_id=admin_id,
+        entidade="configuracoes", entidade_id=CHAVE_EMPRESA, antes=antes, depois=valor, ip=ctx.ip,
     )  # fmt: skip
     await db.commit()
     _cache.limpar()

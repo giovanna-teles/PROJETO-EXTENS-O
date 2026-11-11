@@ -181,18 +181,17 @@ describe("Pedidos (admin)", () => {
     });
     await userEvent.click(screen.getByRole("button", { name: "Iniciar separação" }));
     await userEvent.click(screen.getByRole("button", { name: "Mover para “Em separação”" }));
-    // Sem novas ações nesta etapa, mas a confirmação continua visível.
+    // Etapa 6: em separação, o próximo passo é o envio (exige NF-e e rastreio).
     expect(await screen.findByText("Pedido agora está “Em separação”.")).toBeInTheDocument();
-    expect(screen.getByText(/Nenhuma ação disponível/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Marcar como enviado" })).toBeInTheDocument();
   });
 
   it("exige motivo para cancelar", async () => {
     const api = simularApi({ ...ADMIN, "GET /admin/pedidos/7": PEDIDO_ADMIN_EXEMPLO });
     renderizarApp("/admin/pedidos/7");
     await userEvent.click(await screen.findByRole("button", { name: "Cancelar pedido" }));
-    await userEvent.click(
-      screen.getByRole("button", { name: "Cancelar pedido e devolver ao estoque" }),
-    );
+    // O botão que abriu o formulário some; o de confirmação tem o mesmo nome.
+    await userEvent.click(screen.getByRole("button", { name: "Cancelar pedido" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Informe o motivo");
     expect(contarChamadas(api, "/admin/pedidos/7/status")).toBe(0);
   });

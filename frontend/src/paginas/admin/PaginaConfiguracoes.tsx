@@ -18,6 +18,7 @@ import { centavosParaReais, reaisParaCentavos } from "../../utilitarios/dinheiro
 import { mensagemErro } from "../../utilitarios/erros";
 import { formatarCep } from "../../utilitarios/formatacao";
 import { mascararCep } from "../../utilitarios/mascaras";
+import { FormularioEmpresa } from "./FormularioEmpresa";
 
 type Mensagem = { tipo: "sucesso" | "erro"; texto: string } | null;
 
@@ -425,6 +426,7 @@ export function PaginaConfiguracoes() {
           {configuracoes.dados && <ConfiguracoesGerais inicial={configuracoes.dados} />}
           {pagamento.dados && <FormasPagamento inicial={pagamento.dados} />}
           {tabela.dados && <TabelaFrete inicial={tabela.dados} />}
+          <FormularioEmpresa />
         </>
       )}
     </div>

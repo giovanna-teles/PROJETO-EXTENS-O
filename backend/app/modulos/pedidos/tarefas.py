@@ -1,6 +1,7 @@
 """Tarefas automáticas em segundo plano (sem serviço extra: roda dentro da própria API).
 
-Hoje: cancelar pedidos com prazo de pagamento vencido (RN-EST-05). Com vários processos
+Hoje: cancelar pedidos com prazo de pagamento vencido (RN-EST-05) e atualizar rastreios do
+Melhor Envio (a cada 2 h por pedido). Com vários processos
 (`--workers 4`), cada um roda o laço; a "reivindicação" condicional em `expirar_pedidos`
 garante que um pedido seja cancelado uma única vez.
 """
@@ -10,6 +11,7 @@ import contextlib
 from collections.abc import AsyncIterator
 
 from app.modulos.pedidos.servico import expirar_pedidos
+from app.modulos.posvenda.envios import atualizar_rastreios_pendentes
 from app.nucleo.banco import obter_fabrica_sessoes
 from app.nucleo.logs import obter_logger
 
@@ -17,8 +19,11 @@ logger = obter_logger(__name__)
 
 
 async def executar_uma_vez() -> int:
+    """Expira pedidos não pagos e consulta rastreios no Melhor Envio (RN-PED-05)."""
     async with obter_fabrica_sessoes()() as db:
-        return await expirar_pedidos(db)
+        expirados = await expirar_pedidos(db)
+        await atualizar_rastreios_pendentes(db)
+        return expirados
 
 
 async def _laco(intervalo_segundos: int) -> None:

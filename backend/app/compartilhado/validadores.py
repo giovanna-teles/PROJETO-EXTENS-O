@@ -124,7 +124,45 @@ def _data_nascimento(valor: date) -> date:
     return valor
 
 
+_EMAIL_PIX = re.compile(r"^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$")
+_CHAVE_ALEATORIA = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+TAMANHO_MAXIMO_CHAVE_PIX = 77
+
+
+def normalizar_chave_pix(valor: str) -> str | None:  # noqa: PLR0911 — um retorno por tipo
+    """Os 5 tipos de chave Pix do Banco Central: CPF, CNPJ, e-mail, celular (+55) ou aleatória.
+
+    Devolve a chave normalizada ou None se não for uma chave válida.
+    """
+    texto = valor.strip()
+    if not texto or len(texto) > TAMANHO_MAXIMO_CHAVE_PIX:
+        return None
+    if "@" in texto:
+        return texto.lower() if _EMAIL_PIX.match(texto) else None
+    if _CHAVE_ALEATORIA.match(texto.lower()):
+        return texto.lower()
+    if texto.startswith("+"):
+        digitos = somente_digitos(texto)
+        celular = digitos.startswith("55") and len(digitos) == 13 and digitos[4] == "9"
+        return f"+{digitos}" if celular else None
+    if validar_cpf(texto):
+        return somente_digitos(texto)
+    if validar_cnpj(texto):
+        return normalizar_cnpj(texto)
+    return None
+
+
+def _chave_pix(valor: str) -> str:
+    chave = normalizar_chave_pix(valor)
+    if chave is None:
+        raise _erro(
+            "Chave Pix inválida. Use CPF, CNPJ, e-mail, celular com +55 ou a chave aleatória."
+        )
+    return chave
+
+
 Cpf = Annotated[str, AfterValidator(_cpf)]
+ChavePix = Annotated[str, AfterValidator(_chave_pix)]
 Cnpj = Annotated[str, AfterValidator(_cnpj)]
 Cep = Annotated[str, AfterValidator(_cep)]
 Telefone = Annotated[str, AfterValidator(_telefone)]

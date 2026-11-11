@@ -10,6 +10,14 @@ import {
   LinhaDoTempo,
   ValoresPedido,
 } from "../../componentes/pedidos/ComponentesPedido";
+import {
+  CancelarPedido,
+  DevolucoesCliente,
+  EnvioCliente,
+  EstornosCliente,
+  NotasFiscaisCliente,
+  SolicitarDevolucao,
+} from "../../componentes/pedidos/PosVendaCliente";
 import { Alerta } from "../../componentes/ui/Alerta";
 import { Botao } from "../../componentes/ui/Botao";
 import { Carregando } from "../../componentes/ui/Carregando";
@@ -143,49 +151,6 @@ function EnvioComprovante({
   );
 }
 
-function CancelarPedido({
-  pedido,
-  aoAtualizar,
-}: {
-  pedido: Pedido;
-  aoAtualizar: (p: Pedido) => void;
-}) {
-  const [confirmando, setConfirmando] = useState(false);
-  const [cancelando, setCancelando] = useState(false);
-  const [erro, setErro] = useState<string | null>(null);
-
-  const cancelar = async () => {
-    setCancelando(true);
-    try {
-      aoAtualizar(await pedidosApi.cancelar(pedido.numero));
-    } catch (falha) {
-      setErro(mensagemErro(falha));
-      setCancelando(false);
-    }
-  };
-
-  if (!confirmando)
-    return (
-      <Botao variante="fantasma" onClick={() => setConfirmando(true)}>
-        Cancelar pedido
-      </Botao>
-    );
-  return (
-    <div className="space-y-3 rounded-lg border border-perigo-700 p-3">
-      {erro && <Alerta tipo="erro">{erro}</Alerta>}
-      <p className="font-semibold">Tem certeza que deseja cancelar o pedido {pedido.numero}?</p>
-      <div className="flex flex-wrap gap-2">
-        <Botao variante="perigo" carregando={cancelando} onClick={cancelar}>
-          Sim, cancelar pedido
-        </Botao>
-        <Botao variante="fantasma" onClick={() => setConfirmando(false)}>
-          Voltar
-        </Botao>
-      </div>
-    </div>
-  );
-}
-
 export function PaginaPedidoCliente() {
   const { numero = "" } = useParams();
   useTituloPagina(`Pedido ${numero}`);
@@ -216,6 +181,7 @@ export function PaginaPedidoCliente() {
   if (erro) return <Alerta tipo="erro">{erro}</Alerta>;
   if (!pedido) return null;
   const pagamento = pedido.pagamento;
+  const posvenda = pedido.posvenda;
 
   return (
     <article aria-labelledby="titulo-pedido" className="space-y-6">
@@ -279,7 +245,46 @@ export function PaginaPedidoCliente() {
               Entrega
             </h3>
             <EnderecoEntrega pedido={pedido} />
+            {posvenda.envio && (
+              <div className="mt-4 border-t border-slate-200 pt-4">
+                <EnvioCliente pedido={pedido} />
+              </div>
+            )}
           </section>
+
+          {posvenda.notas_fiscais.length > 0 && (
+            <section aria-labelledby="titulo-notas" className="rounded-xl bg-white p-4 shadow-sm">
+              <h3 id="titulo-notas" className="mb-3 text-xl font-bold text-primaria-900">
+                Nota fiscal
+              </h3>
+              <NotasFiscaisCliente pedido={pedido} />
+            </section>
+          )}
+
+          {posvenda.estornos.length > 0 && (
+            <section
+              aria-labelledby="titulo-estornos"
+              className="rounded-xl bg-white p-4 shadow-sm"
+            >
+              <h3 id="titulo-estornos" className="mb-3 text-xl font-bold text-primaria-900">
+                Estorno
+              </h3>
+              <EstornosCliente pedido={pedido} aoAtualizar={definirDados} />
+            </section>
+          )}
+
+          {(posvenda.devolucoes.length > 0 || posvenda.pode_solicitar_devolucao) && (
+            <section
+              aria-labelledby="titulo-devolucoes"
+              className="space-y-3 rounded-xl bg-white p-4 shadow-sm"
+            >
+              <h3 id="titulo-devolucoes" className="text-xl font-bold text-primaria-900">
+                Trocas e devoluções
+              </h3>
+              <DevolucoesCliente pedido={pedido} />
+              <SolicitarDevolucao pedido={pedido} aoAtualizar={definirDados} />
+            </section>
+          )}
         </div>
 
         <aside className="h-fit space-y-6">

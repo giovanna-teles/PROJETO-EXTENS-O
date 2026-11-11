@@ -20,4 +20,4 @@ if ($LASTEXITCODE -ne 0) { exit 1 }
 python -m uv run python -m scripts.popular_dados_demo
 if ($LASTEXITCODE -ne 0) { exit 1 }
 
-python -m uv run uvicorn app.main:app --host 127.0.0.1 --port $env:PORTA_E2E
+python -m uv run uvicorn app.main:app --host 127.0.0.1 --port $env:PORTA_E2E --timeout-keep-alive 75

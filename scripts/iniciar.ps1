@@ -23,7 +23,7 @@ if ($Modo -eq 'desenvolvimento') {
     $backend = Join-Path $Raiz 'backend'
     $frontend = Join-Path $Raiz 'frontend'
     Start-Process powershell -ArgumentList '-NoExit', '-Command',
-        "Set-Location '$backend'; `$env:Path='$env:Path'; python -m uv run uvicorn app.main:app --reload --port $Porta"
+        "Set-Location '$backend'; `$env:Path='$env:Path'; python -m uv run uvicorn app.main:app --reload --port $Porta --timeout-keep-alive 75"
     Start-Process powershell -ArgumentList '-NoExit', '-Command',
         "Set-Location '$frontend'; `$env:Path='$env:Path'; npm run dev"
     Write-Host ''
