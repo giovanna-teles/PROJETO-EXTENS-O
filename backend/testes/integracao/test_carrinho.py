@@ -304,17 +304,39 @@ class TestCheckout:
         assert any("valor mínimo" in p for p in abaixo["pendencias"])  # RN-PED-08
         await admin_logado.cliente.put("/api/v1/admin/configuracoes/loja", json={})
 
+        sem_pagamento = (await cliente_pf.post("/api/v1/checkout/resumo", json={})).json()
+        assert (
+            "Nenhuma forma de pagamento disponível no momento. Fale com a loja."
+            in (sem_pagamento["pendencias"])
+        )  # RN-PAG-01: nada habilitado pelo admin
+        await admin_logado.cliente.put(
+            "/api/v1/admin/configuracoes/pagamento",
+            json={"pix_manual_ativo": True, "pix_chave": "loja@exemplo.com.br",
+                  "pix_titular": "Elicibelts Ltda", "desconto_pix_percentual": 5},
+        )  # fmt: skip
+
         sem_frete = (await cliente_pf.post("/api/v1/checkout/resumo", json={})).json()
-        assert sem_frete["pendencias"] == ["Escolha a forma de entrega."]
+        assert sem_frete["pendencias"] == [
+            "Escolha a forma de entrega.",
+            "Escolha a forma de pagamento.",
+        ]
         assert sem_frete["endereco"]["cep"] == "01310100"
+        assert [f["codigo"] for f in sem_frete["formas_pagamento"]] == ["PIX", "PIX_MANUAL"] or [
+            f["codigo"] for f in sem_frete["formas_pagamento"]
+        ] == ["PIX_MANUAL"]
         codigo = sem_frete["opcoes_frete"][0]["codigo"]
 
         pronto = (
-            await cliente_pf.post("/api/v1/checkout/resumo", json={"opcao_frete": codigo})
+            await cliente_pf.post(
+                "/api/v1/checkout/resumo",
+                json={"opcao_frete": codigo, "forma_pagamento": "PIX_MANUAL"},
+            )
         ).json()
         assert pronto["pode_finalizar"] is True
         assert pronto["frete"]["preco_centavos"] == 1500  # faixa especial de SP
-        assert pronto["total_centavos"] == 11500
+        # RN-DES-04: 5% de desconto Pix sobre os produtos (não sobre o frete)
+        assert pronto["desconto_pagamento_centavos"] == 500
+        assert pronto["total_centavos"] == 11000
 
     async def test_endereco_de_outro_cliente_e_ignorado(
         self, cliente_pf: AsyncClient, db: AsyncSession

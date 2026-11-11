@@ -4,8 +4,14 @@ import { useSessao } from "../../contexto/SessaoContexto";
 import { useCarregar } from "../../hooks/useCarregar";
 import { useTituloPagina } from "../../hooks/useTituloPagina";
 import { adminCatalogo } from "../../servicos/catalogo";
+import { adminPedidos } from "../../servicos/pedidos";
 
 const ATALHOS = [
+  {
+    para: "/admin/pedidos",
+    titulo: "Pedidos",
+    texto: "Conferir pagamentos, separar e cancelar pedidos.",
+  },
   {
     para: "/admin/produtos",
     titulo: "Produtos",
@@ -33,6 +39,11 @@ export function PaginaPainelAdmin() {
   const { usuario } = useSessao();
   const alertas = useCarregar(adminCatalogo.alertasEstoque, []);
   const quantidadeAlertas = alertas.dados?.length ?? 0;
+  const emAnalise = useCarregar(
+    (signal) => adminPedidos.listar({ pagamento_em_analise: true, pagina: 1 }, signal),
+    [],
+  );
+  const aguardandoConferencia = emAnalise.dados?.total ?? 0;
 
   return (
     <section aria-labelledby="titulo-painel">
@@ -40,6 +51,15 @@ export function PaginaPainelAdmin() {
         Painel administrativo
       </h1>
       <p className="mt-1 text-slate-700">Bem-vindo(a), {usuario?.nome}.</p>
+      {aguardandoConferencia > 0 && (
+        <p className="mt-4 rounded-lg border-l-4 border-secundaria-500 bg-secundaria-100 px-4 py-3 text-slate-900">
+          <strong>{aguardandoConferencia} pagamento(s)</strong> com comprovante aguardando sua
+          conferência.{" "}
+          <Link to="/admin/pedidos?em_analise=1" className="font-semibold underline">
+            Conferir pagamentos
+          </Link>
+        </p>
+      )}
       {quantidadeAlertas > 0 && (
         <p className="mt-4 rounded-lg border-l-4 border-perigo-700 bg-red-50 px-4 py-3 text-red-900">
           <strong>{quantidadeAlertas} produto(s)</strong> abaixo do estoque mínimo.{" "}

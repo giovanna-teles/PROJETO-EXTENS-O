@@ -22,14 +22,16 @@
 |---|---|---|
 | P-01 | **Aprovar este kickoff** (principalmente as regras marcadas [PROP] em 02-regras-de-negocio.md) | Etapa 1 |
 | P-02 | Decisão sobre R-02: a loja será acessada só neste computador/rede local (demonstração/projeto de extensão) ou por clientes reais na internet? | Etapa 11 |
-| P-03 | Prazos de expiração de pedido não pago (proposto: Pix 30 min, cartão 30 min, boleto 3 dias úteis) | Etapa 5 |
+| P-03 | Prazos de expiração de pedido não pago — **Etapa 5: configuráveis pelo admin**; padrão adotado: Pix 30 min, transferência 72 h (confirmar) | — |
 | P-04 | Aplicar a política do CDC também a clientes PJ? (proposto: sim) | Etapa 6 |
 | P-05 | Agregador de frete: Melhor Envio — **integração pronta (Etapa 4)**; falta criar a conta e gerar o token | Etapa 11 |
-| P-06 | Gateway de pagamento | Etapa 5 |
+| P-06 | Gateway de pagamento (Pix automático/cartão) — **Etapa 5: loja já vende com Pix pela chave e transferência (confirmação manual)**; o gateway real entra pelo mesmo adaptador do simulado | Etapa 11 |
 | P-07 | Provedor de NF-e + contador | Etapa 6 |
 | P-08 | Provedor de e-mail (SMTP) | Etapa 7 |
 | P-09 | Dados da empresa e CEP de origem (o CEP é preenchido em Admin → Configurações) | Etapa 6 |
 | P-10 | Encarregado de dados (DPO) para a Política de Privacidade | Etapa 11 |
 | P-11 | Logo | — |
 | P-12 | Custo da entrada de estoque deve atualizar o "preço de custo" do produto? (último custo ou média?) | Etapa 8 |
-| P-13 | Frete grátis: confirmar que a opção mais barata é a gratuita (RN-DES-05) | Etapa 5 |
+| P-13 | Frete grátis: confirmar que a opção mais barata é a gratuita (RN-DES-05) | Etapa 11 |
+| P-14 | Desconto do Pix: hoje incide só sobre os produtos (não sobre o frete) e vale para Pix pela chave e Pix automático — confirmar | Etapa 11 |
+| P-15 | Cancelamento de pedido JÁ PAGO (com estorno) e devoluções do CDC | Etapa 6 |

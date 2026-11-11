@@ -41,7 +41,7 @@ class UsoCupom(ComDatasMixin, Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     cupom_id: Mapped[int] = mapped_column(ForeignKey("cupons.id"), index=True)
     usuario_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id"), index=True)
-    pedido_id: Mapped[int | None] = mapped_column(index=True)
+    pedido_id: Mapped[int | None] = mapped_column(ForeignKey("pedidos.id"), index=True)
 
 
 class FaixaDescontoQuantidade(ComDatasMixin, Base):

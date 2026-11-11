@@ -31,6 +31,59 @@ class ConfiguracoesLoja(EsquemaEntrada):
     provedor_frete: Literal["tabela", "melhor_envio"] = "tabela"
 
 
+CHAVE_PAGAMENTO = "pagamento"
+
+
+class ConfiguracoesPagamento(EsquemaEntrada):
+    """RF-ADM-08: formas de pagamento habilitadas pelo admin (RN-PAG-01).
+
+    Tudo começa DESLIGADO. Prazos de expiração: proposta P-03 (Pix 30 min); para
+    transferência foi adotado o equivalente aos 3 dias do boleto (72 h) — editáveis.
+    """
+
+    pix_manual_ativo: bool = False
+    pix_chave: Annotated[str, Field(max_length=77)] | None = None
+    pix_titular: Annotated[str, Field(max_length=150)] | None = None
+    transferencia_ativa: bool = False
+    transferencia_instrucoes: Annotated[str, Field(max_length=500)] | None = None
+    pix_automatico_ativo: bool = False  # exige gateway configurado
+    desconto_pix_percentual: Annotated[int, Field(ge=0, le=30)] = 0  # RN-DES-04
+    expiracao_pix_minutos: Annotated[int, Field(ge=10, le=1440)] = 30  # RN-EST-05
+    expiracao_transferencia_horas: Annotated[int, Field(ge=1, le=240)] = 72
+
+
+async def obter_configuracoes_pagamento(db: AsyncSession) -> ConfiguracoesPagamento:
+    if (em_cache := _cache.obter(CHAVE_PAGAMENTO)) is not None:
+        return em_cache  # type: ignore[no-any-return]
+    registro = await db.get(Configuracao, CHAVE_PAGAMENTO)
+    config = (
+        ConfiguracoesPagamento.model_validate(registro.valor)
+        if registro
+        else ConfiguracoesPagamento()
+    )
+    _cache.guardar(CHAVE_PAGAMENTO, config)
+    return config
+
+
+async def salvar_configuracoes_pagamento(
+    db: AsyncSession, dados: ConfiguracoesPagamento, admin_id: int, ctx: ContextoRequisicao
+) -> ConfiguracoesPagamento:
+    registro = await db.get(Configuracao, CHAVE_PAGAMENTO)
+    if registro is None:
+        db.add(Configuracao(chave=CHAVE_PAGAMENTO, valor=dados.model_dump()))
+    else:
+        registro.valor = dados.model_dump()
+    # A chave Pix é dado da empresa (não do cliente), mas não precisa ficar na auditoria.
+    await auditoria.registrar(
+        db, acao="CONFIGURACOES_PAGAMENTO_ALTERADAS", usuario_id=admin_id,
+        entidade="configuracoes", entidade_id=CHAVE_PAGAMENTO,
+        depois=dados.model_dump(exclude={"pix_chave", "transferencia_instrucoes"}), ip=ctx.ip,
+    )  # fmt: skip
+    await db.commit()
+    _cache.limpar()
+    return dados
+
+
 async def obter_configuracoes_loja(db: AsyncSession) -> ConfiguracoesLoja:
     if (em_cache := _cache.obter(CHAVE_LOJA)) is not None:
         return em_cache  # type: ignore[no-any-return]

@@ -12,6 +12,13 @@ from app.modulos.configuracoes.modelos import Configuracao
 from app.modulos.descontos.modelos import Cupom, FaixaDescontoQuantidade, UsoCupom
 from app.modulos.estoque.modelos import MovimentacaoEstoque
 from app.modulos.frete.modelos import FaixaFrete
+from app.modulos.pedidos.modelos import (
+    EventoWebhook,
+    HistoricoStatusPedido,
+    ItemPedido,
+    Pagamento,
+    Pedido,
+)
 from app.modulos.sistema.modelos import Sequencia
 from app.modulos.usuarios.modelos import Consentimento, Endereco, Usuario
 from app.nucleo.banco import Base
@@ -24,13 +31,18 @@ __all__ = [
     "Consentimento",
     "Cupom",
     "Endereco",
+    "EventoWebhook",
     "FaixaDescontoQuantidade",
     "FaixaFrete",
+    "HistoricoStatusPedido",
     "ImagemProduto",
     "ItemCarrinho",
+    "ItemPedido",
     "LogAuditoria",
     "Marca",
     "MovimentacaoEstoque",
+    "Pagamento",
+    "Pedido",
     "Produto",
     "Sequencia",
     "Sessao",

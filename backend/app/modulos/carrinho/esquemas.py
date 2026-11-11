@@ -7,6 +7,7 @@ from pydantic import Field
 from app.compartilhado.esquemas import EsquemaEntrada, EsquemaSaida
 from app.compartilhado.validadores import Cep
 from app.modulos.catalogo.esquemas import ImagemPublica
+from app.modulos.pedidos.formas_pagamento import FormaDisponivel
 from app.modulos.usuarios.esquemas import EnderecoSaida
 
 MAXIMO_ITENS_DISTINTOS = 50
@@ -87,6 +88,7 @@ class OpcaoFreteSaida(EsquemaSaida):
 class CheckoutEntrada(EsquemaEntrada):
     endereco_id: int | None = None
     opcao_frete: Annotated[str, Field(max_length=40)] | None = None
+    forma_pagamento: Annotated[str, Field(max_length=20)] | None = None
 
 
 class ResumoCheckout(EsquemaSaida):
@@ -95,6 +97,9 @@ class ResumoCheckout(EsquemaSaida):
     endereco: EnderecoSaida | None
     opcoes_frete: list[OpcaoFreteSaida]
     frete: OpcaoFreteSaida | None
+    formas_pagamento: list[FormaDisponivel]
+    forma_pagamento: FormaDisponivel | None
+    desconto_pagamento_centavos: int
     total_centavos: int
     pendencias: list[str]
     pode_finalizar: bool

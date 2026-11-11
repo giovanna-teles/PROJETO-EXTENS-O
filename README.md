@@ -2,7 +2,7 @@
 
 Sistema de vendas online de correias para maquinário, com gestão de estoque, pedidos, envios, NF-e e financeiro.
 
-> **Status:** Etapa 4 (carrinho, descontos e frete) concluída. Próxima: Etapa 5, pagamentos e pedidos.
+> **Status:** Etapa 5 (pedidos e pagamentos) concluída. Próxima: Etapa 6, envio, NF-e e pós-venda.
 
 ## Pré-requisitos (já instalados neste computador)
 | Ferramenta | Versão |
@@ -42,7 +42,15 @@ O comando abaixo cria 10 categorias, 8 marcas e 30 correias com ficha técnica e
 cd backend
 python -m uv run python -m scripts.popular_dados_demo
 ```
-Ele só roda com o catálogo vazio, então não duplica nem apaga nada. **Atenção:** os preços e estoques são fictícios. Os NCMs seguem a posição 4010.3x e precisam ser **conferidos pelo contador** antes do uso real.
+Ele só roda com o catálogo vazio, então não duplica nem apaga nada. **Atenção:** os preços e estoques são fictícios. Os NCMs seguem a posição 4010.3x e precisam ser **conferidos pelo contador** antes do uso real. O script também cria uma tabela de frete e formas de pagamento **fictícias** (chave Pix e conta inexistentes): troque-as em **Admin → Configurações** antes de vender de verdade.
+
+### 2.2 Pagamentos
+| Forma | Como funciona |
+|---|---|
+| **Pix pela chave** e **transferência** | O cliente vê os dados para pagar e envia o comprovante em *Minha conta → Pedidos*. Você confere no extrato e clica em **Confirmar pagamento** (Admin → Pedidos). |
+| **Pix automático** | Precisa de um gateway contratado (pendência P-06). Para testes existe um gateway **simulado** (`GATEWAY_PAGAMENTO=simulado` + `WEBHOOK_SEGREDO` no `.env`), bloqueado em produção. |
+
+Pedido não pago no prazo (configurável) é cancelado automaticamente e o estoque reservado volta para a venda. Pedido com comprovante enviado não expira: aguarda a sua conferência. O painel do admin avisa quando há comprovantes esperando.
 
 ### 3. Rodar o sistema
 ```powershell

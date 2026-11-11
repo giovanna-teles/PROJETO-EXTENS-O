@@ -56,6 +56,11 @@ describe("Configurações", () => {
         melhor_envio_ambiente: "sandbox",
       },
       "GET /admin/frete/tabela": [],
+      "GET /admin/configuracoes/pagamento": {
+        pix_manual_ativo: false, pix_chave: null, pix_titular: null, transferencia_ativa: false,
+        transferencia_instrucoes: null, pix_automatico_ativo: false, desconto_pix_percentual: 0,
+        expiracao_pix_minutos: 30, expiracao_transferencia_horas: 72, gateway_disponivel: false,
+      },
       "PUT /admin/configuracoes/loja": () => resposta(200, {}),
     }); // prettier-ignore
     renderizarApp("/admin/configuracoes");

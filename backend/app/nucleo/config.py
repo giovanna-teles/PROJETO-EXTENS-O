@@ -64,9 +64,15 @@ class Configuracoes(BaseSettings):
     argon2_memoria_kib: int = 65536
     argon2_paralelismo: int = 4
 
-    # ---- Arquivos enviados (fotos de produtos)
+    # ---- Arquivos enviados (fotos de produtos — públicas; comprovantes — PRIVADOS)
     pasta_imagens: Path = RAIZ_PROJETO / "dados" / "imagens"
+    pasta_comprovantes: Path = RAIZ_PROJETO / "dados" / "comprovantes"
     tamanho_maximo_imagem_mb: int = 5
+
+    # ---- Pagamentos (ADR-06). "simulado" só existe fora da produção (desenvolvimento/testes).
+    gateway_pagamento: Literal["nenhum", "simulado"] = "nenhum"
+    webhook_segredo: str | None = None  # segredo HMAC para validar avisos do gateway (RN-PAG-05)
+    intervalo_tarefas_segundos: int = 60  # tarefas automáticas (expiração de pedidos)
 
     # ---- Integrações (adaptadores — ADR-06)
     provedor_email: Literal["console"] = "console"

@@ -27,10 +27,12 @@ export function ResumoValores({
   resumo,
   frete,
   total,
+  descontoPagamento = 0,
 }: {
   resumo: ResumoCarrinho;
   frete?: { rotulo: string; centavos: number } | null;
   total?: number;
+  descontoPagamento?: number;
 }) {
   return (
     <dl>
@@ -49,6 +51,12 @@ export function ResumoValores({
             </>
           }
           valor={`− ${formatarMoeda(resumo.cupom.desconto_centavos)}`}
+        />
+      )}
+      {descontoPagamento > 0 && (
+        <Linha
+          rotulo="Desconto da forma de pagamento"
+          valor={`− ${formatarMoeda(descontoPagamento)}`}
         />
       )}
       {frete !== undefined && (

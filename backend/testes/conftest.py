@@ -53,7 +53,11 @@ def config_teste(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Co
         "CAMINHO_CHAVE_LOCAL": str(tmp_path / "chave.key"),
         "PASTA_EMAILS": str(tmp_path / "emails"),
         "PASTA_IMAGENS": str(tmp_path / "imagens"),
+        "PASTA_COMPROVANTES": str(tmp_path / "comprovantes"),
         "PROVEDOR_CEP": "simulado",
+        "GATEWAY_PAGAMENTO": "simulado",
+        "WEBHOOK_SEGREDO": "segredo-de-teste-webhook",
+        "INTERVALO_TAREFAS_SEGUNDOS": "0",
         "URL_PUBLICA": "http://loja.teste",
         # Argon2 leve só nos testes (em produção os parâmetros são os da OWASP).
         "ARGON2_TEMPO": "1",

@@ -60,7 +60,12 @@ export default defineConfig({
       CAMINHO_CHAVE_LOCAL: path.join(PASTA_DADOS, "chave.key"),
       PASTA_EMAILS: path.join(PASTA_DADOS, "emails"),
       PASTA_IMAGENS: path.join(PASTA_DADOS, "imagens"),
+      PASTA_COMPROVANTES: path.join(PASTA_DADOS, "comprovantes"),
       PROVEDOR_CEP: "simulado",
+      // Gateway de pagamento SIMULADO (bloqueado em produção) para testar o Pix automático.
+      GATEWAY_PAGAMENTO: "simulado",
+      WEBHOOK_SEGREDO: "segredo-somente-e2e",
+      INTERVALO_TAREFAS_SEGUNDOS: "30",
       URL_PUBLICA: URL_BASE,
       // Vários navegadores rodam em paralelo a partir do mesmo IP.
       LIMITE_CADASTROS_POR_MINUTO: "1000",

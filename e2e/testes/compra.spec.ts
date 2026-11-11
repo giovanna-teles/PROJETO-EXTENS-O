@@ -39,9 +39,10 @@ async function cadastrarEnderecoPeloCep(page: Page) {
 }
 
 test.describe("Jornada de compra", () => {
-  test("visitante monta o carrinho, simula frete, entra e chega à revisão do pedido", async ({
+  test("visitante monta o carrinho, entra, finaliza, envia comprovante e o admin confirma", async ({
     page,
     request,
+    browser,
     isMobile,
   }) => {
     const cliente = await criarClienteViaApi(request);
@@ -91,14 +92,76 @@ test.describe("Jornada de compra", () => {
     ).toBeVisible();
     await cadastrarEnderecoPeloCep(page);
 
-    // 6. Checkout: escolhe a entrega e confere o total
+    // 6. Checkout: entrega + pagamento (Pix pela chave, com 5% de desconto)
     await page.goto("/checkout");
     await expect(page.getByText("Escolha a forma de entrega.")).toBeVisible();
     await page.getByRole("radio", { name: /Econômico/ }).check();
-    await expect(page.getByText(/Tudo certo!/)).toBeVisible();
+    await page.getByRole("radio", { name: /Pix \(chave\)/ }).check();
+    await expect(page.getByText(/ficam reservados para você/)).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Ir para o pagamento" }),
-    ).toBeDisabled();
+      page.getByText("Desconto da forma de pagamento"),
+    ).toBeVisible();
+
+    // 7. Finaliza: o pedido é criado e mostra as instruções de pagamento
+    await page.getByRole("button", { name: "Finalizar pedido" }).click();
+    await expect(page.getByText("Pedido realizado!")).toBeVisible();
+    await expect(page).toHaveURL(/\/minha-conta\/pedidos\/ELC-\d{4}-\d{6}$/);
+    const numero = page.url().split("/").pop() ?? "";
+    await expect(
+      page.getByText("pix-demonstracao@elicibelts.invalid"),
+    ).toBeVisible();
+    // Carrinho esvaziado (o contador some do cabeçalho)
+    await abrirMenuSeCelular(page, isMobile);
+    await expect(
+      page.getByRole("link", { name: "Carrinho", exact: true }),
+    ).toBeVisible();
+    await page.goto(`/minha-conta/pedidos/${numero}`);
+
+    // 8. Envia o comprovante (PDF)
+    await page.getByLabel(/Envie o comprovante/).setInputFiles({
+      name: "comprovante.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF-1.4\n% comprovante E2E\n"),
+    });
+    await page.getByRole("button", { name: "Enviar comprovante" }).click();
+    await expect(page.getByText(/Comprovante enviado!/)).toBeVisible();
+
+    // 9. Admin confere e confirma o pagamento
+    const contextoAdmin = await browser.newContext({
+      storageState: SESSAO_ADMIN,
+    });
+    const admin = await contextoAdmin.newPage();
+    await admin.goto(`/admin/pedidos?busca=${numero}`);
+    await admin.getByRole("link", { name: numero }).click();
+    await expect(
+      admin.getByText("Pix (chave) · Comprovante em análise"),
+    ).toBeVisible();
+    await admin.getByRole("button", { name: "Confirmar pagamento" }).click();
+    await admin
+      .getByLabel(/Observação \(opcional/)
+      .fill("Conferido no extrato (E2E)");
+    await admin
+      .getByRole("button", { name: "Confirmar pagamento recebido" })
+      .click();
+    await expect(admin.getByText("Pedido agora está “Pago”.")).toBeVisible();
+    await admin.getByRole("button", { name: "Iniciar separação" }).click();
+    await admin
+      .getByRole("button", { name: "Mover para “Em separação”" })
+      .click();
+    await expect(
+      admin.getByText("Pedido agora está “Em separação”."),
+    ).toBeVisible();
+    await contextoAdmin.close();
+
+    // 10. O cliente acompanha o novo status
+    await page.reload();
+    await expect(
+      page.getByRole("heading", { name: `Pedido ${numero}` }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("list").filter({ hasText: "Conferido no extrato (E2E)" }),
+    ).toBeVisible();
+    await expect(page.getByText("Em separação").first()).toBeVisible();
   });
 
   test("não deixa adicionar mais que o estoque", async ({ page }) => {

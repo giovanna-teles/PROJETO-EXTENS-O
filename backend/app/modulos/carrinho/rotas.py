@@ -87,5 +87,5 @@ async def resumo_checkout(
     dados: CheckoutEntrada, autenticado: UsuarioLogado, db: BancoDados
 ) -> ResumoCheckout:
     return await servico.resumo_checkout(
-        db, autenticado.usuario, dados.endereco_id, dados.opcao_frete
+        db, autenticado.usuario, dados.endereco_id, dados.opcao_frete, dados.forma_pagamento
     )

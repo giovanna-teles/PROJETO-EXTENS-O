@@ -11,6 +11,9 @@ import { useCarregar } from "../../hooks/useCarregar";
 import { useTituloPagina } from "../../hooks/useTituloPagina";
 import { adminVendas } from "../../servicos/adminVendas";
 import type { ConfiguracoesLoja, FaixaFrete } from "../../servicos/adminVendas";
+import { ErroApi } from "../../servicos/api";
+import { adminPedidos } from "../../servicos/pedidos";
+import type { ConfiguracoesPagamento } from "../../servicos/pedidos";
 import { centavosParaReais, reaisParaCentavos } from "../../utilitarios/dinheiro";
 import { mensagemErro } from "../../utilitarios/erros";
 import { formatarCep } from "../../utilitarios/formatacao";
@@ -113,6 +116,158 @@ function ConfiguracoesGerais({ inicial }: { inicial: ConfiguracoesLoja }) {
       </div>
       <Botao type="submit" carregando={salvando}>
         Salvar configurações
+      </Botao>
+    </form>
+  );
+}
+
+/** RN-PAG-01: o admin escolhe quais formas de pagamento a loja aceita. */
+function FormasPagamento({ inicial }: { inicial: ConfiguracoesPagamento }) {
+  const [mensagem, setMensagem] = useState<Mensagem>(null);
+  const [erros, setErros] = useState<Record<string, string>>({});
+  const [salvando, setSalvando] = useState(false);
+
+  const salvar = async (evento: FormEvent<HTMLFormElement>) => {
+    evento.preventDefault();
+    const f = new FormData(evento.currentTarget);
+    const texto = (c: string) => String(f.get(c) ?? "").trim() || null;
+    const numero = (c: string) => Number(f.get(c) || 0);
+    setSalvando(true);
+    setErros({});
+    try {
+      await adminPedidos.salvarConfiguracoes({
+        pix_manual_ativo: f.get("pix_manual_ativo") === "on",
+        pix_chave: texto("pix_chave"),
+        pix_titular: texto("pix_titular"),
+        transferencia_ativa: f.get("transferencia_ativa") === "on",
+        transferencia_instrucoes: texto("transferencia_instrucoes"),
+        pix_automatico_ativo: f.get("pix_automatico_ativo") === "on",
+        desconto_pix_percentual: numero("desconto_pix_percentual"),
+        expiracao_pix_minutos: numero("expiracao_pix_minutos"),
+        expiracao_transferencia_horas: numero("expiracao_transferencia_horas"),
+      });
+      setMensagem({ tipo: "sucesso", texto: "Formas de pagamento salvas." });
+    } catch (falha) {
+      if (falha instanceof ErroApi) {
+        setErros(Object.fromEntries(falha.detalhes.map((d) => [d.campo, d.mensagem])));
+      }
+      setMensagem({ tipo: "erro", texto: mensagemErro(falha) });
+    } finally {
+      setSalvando(false);
+    }
+  };
+
+  return (
+    <form
+      aria-label="Formas de pagamento"
+      onSubmit={salvar}
+      noValidate
+      className="space-y-4 rounded-xl bg-white p-4 shadow-sm"
+    >
+      <h2 className="text-xl font-bold text-primaria-900">Formas de pagamento</h2>
+      {mensagem && (
+        <Alerta tipo={mensagem.tipo} focar={mensagem.tipo === "erro"}>
+          {mensagem.texto}
+        </Alerta>
+      )}
+      <fieldset className="space-y-3 rounded-lg border border-slate-200 p-3">
+        <legend className="px-1 font-bold">Pix pela chave (confirmação manual)</legend>
+        <CaixaSelecao name="pix_manual_ativo" defaultChecked={inicial.pix_manual_ativo}>
+          Aceitar Pix pela chave — o cliente envia o comprovante e você confirma
+        </CaixaSelecao>
+        <div className="grid gap-4 md:grid-cols-2">
+          <Campo
+            rotulo="Chave Pix"
+            name="pix_chave"
+            maxLength={77}
+            defaultValue={inicial.pix_chave ?? ""}
+            erro={erros.pix_chave}
+          />
+          <Campo
+            rotulo="Titular da conta"
+            name="pix_titular"
+            maxLength={150}
+            defaultValue={inicial.pix_titular ?? ""}
+          />
+        </div>
+      </fieldset>
+      <fieldset className="space-y-3 rounded-lg border border-slate-200 p-3">
+        <legend className="px-1 font-bold">Transferência bancária (confirmação manual)</legend>
+        <CaixaSelecao name="transferencia_ativa" defaultChecked={inicial.transferencia_ativa}>
+          Aceitar TED/depósito
+        </CaixaSelecao>
+        <div>
+          <label htmlFor="transferencia_instrucoes" className="mb-1 block font-semibold">
+            Dados bancários exibidos ao cliente
+          </label>
+          <textarea
+            id="transferencia_instrucoes"
+            name="transferencia_instrucoes"
+            rows={3}
+            maxLength={500}
+            defaultValue={inicial.transferencia_instrucoes ?? ""}
+            aria-invalid={erros.transferencia_instrucoes ? true : undefined}
+            aria-describedby={
+              erros.transferencia_instrucoes ? "transferencia_instrucoes-erro" : undefined
+            }
+            className={CLASSE_ENTRADA}
+          />
+          {erros.transferencia_instrucoes && (
+            <p
+              id="transferencia_instrucoes-erro"
+              className="mt-1 text-sm font-semibold text-perigo-700"
+            >
+              {erros.transferencia_instrucoes}
+            </p>
+          )}
+        </div>
+      </fieldset>
+      <fieldset className="space-y-3 rounded-lg border border-slate-200 p-3">
+        <legend className="px-1 font-bold">Pix automático (gateway)</legend>
+        <CaixaSelecao
+          name="pix_automatico_ativo"
+          defaultChecked={inicial.pix_automatico_ativo}
+          disabled={!inicial.gateway_disponivel}
+          erro={erros.pix_automatico_ativo}
+        >
+          Aceitar Pix com confirmação automática
+        </CaixaSelecao>
+        <p className="text-sm text-slate-700">
+          {inicial.gateway_disponivel
+            ? "Gateway disponível neste servidor."
+            : "Nenhum gateway contratado ainda (pendência P-06). Use o Pix pela chave."}
+        </p>
+      </fieldset>
+      <div className="grid gap-4 md:grid-cols-3">
+        <Campo
+          rotulo="Desconto no Pix (%)"
+          name="desconto_pix_percentual"
+          type="number"
+          min={0}
+          max={30}
+          defaultValue={inicial.desconto_pix_percentual}
+          dica="Sobre o valor dos produtos (não sobre o frete). 0 a 30%."
+        />
+        <Campo
+          rotulo="Prazo para pagar o Pix (minutos)"
+          name="expiracao_pix_minutos"
+          type="number"
+          min={10}
+          max={1440}
+          defaultValue={inicial.expiracao_pix_minutos}
+          dica="Depois disso o pedido é cancelado e o estoque liberado."
+        />
+        <Campo
+          rotulo="Prazo para transferência (horas)"
+          name="expiracao_transferencia_horas"
+          type="number"
+          min={1}
+          max={240}
+          defaultValue={inicial.expiracao_transferencia_horas}
+        />
+      </div>
+      <Botao type="submit" carregando={salvando}>
+        Salvar formas de pagamento
       </Botao>
     </form>
   );
@@ -255,19 +410,20 @@ export function PaginaConfiguracoes() {
   useTituloPagina("Configurações");
   const configuracoes = useCarregar(adminVendas.configuracoes, []);
   const tabela = useCarregar(adminVendas.tabelaFrete, []);
-  const pronto = Boolean(configuracoes.dados && tabela.dados);
+  const pagamento = useCarregar(adminPedidos.configuracoes, []);
+  const pronto = Boolean(configuracoes.dados && tabela.dados && pagamento.dados);
+  const erro = configuracoes.erro ?? tabela.erro ?? pagamento.erro;
 
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-bold text-primaria-900">Configurações</h1>
-      {(configuracoes.erro || tabela.erro) && (
-        <Alerta tipo="erro">{configuracoes.erro ?? tabela.erro}</Alerta>
-      )}
+      {erro && <Alerta tipo="erro">{erro}</Alerta>}
       {!pronto ? (
         <Carregando />
       ) : (
         <>
           {configuracoes.dados && <ConfiguracoesGerais inicial={configuracoes.dados} />}
+          {pagamento.dados && <FormasPagamento inicial={pagamento.dados} />}
           {tabela.dados && <TabelaFrete inicial={tabela.dados} />}
         </>
       )}

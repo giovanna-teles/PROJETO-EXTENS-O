@@ -46,8 +46,7 @@ class MovimentacaoEstoque(ComDatasMixin, Base):
     reservado_antes: Mapped[int]
     reservado_depois: Mapped[int]
     custo_unitario_centavos: Mapped[int | None]
-    # A chave estrangeira para pedidos é criada junto com a tabela de pedidos (Etapa 5).
-    pedido_id: Mapped[int | None] = mapped_column(index=True)
+    pedido_id: Mapped[int | None] = mapped_column(ForeignKey("pedidos.id"), index=True)
     documento_referencia: Mapped[str | None] = mapped_column(String(60))
     motivo: Mapped[str | None] = mapped_column(String(255))
     usuario_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id", ondelete="SET NULL"))

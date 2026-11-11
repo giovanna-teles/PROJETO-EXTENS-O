@@ -21,6 +21,8 @@ from app.modulos.cep.rotas import roteador as roteador_cep
 from app.modulos.configuracoes.rotas import roteador as roteador_configuracoes
 from app.modulos.descontos.rotas_admin import roteador as roteador_admin_descontos
 from app.modulos.estoque.rotas_admin import roteador as roteador_admin_estoque
+from app.modulos.pedidos.rotas import roteador as roteador_pedidos
+from app.modulos.pedidos.tarefas import tarefas_em_segundo_plano
 from app.modulos.saude.rotas import roteador as roteador_saude
 from app.modulos.usuarios.rotas import roteador as roteador_minha_conta
 from app.modulos.usuarios.rotas_admin import roteador as roteador_admin_clientes
@@ -38,7 +40,8 @@ logger = obter_logger(__name__)
 async def ciclo_de_vida(_app: FastAPI) -> AsyncIterator[None]:
     """Inicialização e encerramento ordenado (fecha conexões do banco)."""
     logger.info("aplicacao_iniciada", versao=__version__)
-    yield
+    async with tarefas_em_segundo_plano(obter_configuracoes().intervalo_tarefas_segundos):
+        yield
     await obter_motor().dispose()
     logger.info("aplicacao_encerrada")
 
@@ -88,6 +91,7 @@ def criar_app(config: Configuracoes | None = None) -> FastAPI:
         roteador_admin_catalogo,
         roteador_admin_descontos,
         roteador_admin_estoque,
+        roteador_pedidos,
         roteador_auditoria,
     ):
         api_v1.include_router(roteador)

@@ -17,9 +17,12 @@ from datetime import timedelta
 from sqlalchemy import func, select
 
 from app.compartilhado.texto import gerar_slug
+from app.integracoes.pagamento import obter_gateway
 from app.modelos import Base  # noqa: F401 — registra todas as tabelas
 from app.modulos.catalogo.cache import cache_catalogo
 from app.modulos.catalogo.modelos import Categoria, Marca, Produto
+from app.modulos.configuracoes.modelos import Configuracao
+from app.modulos.configuracoes.servico import CHAVE_PAGAMENTO, ConfiguracoesPagamento
 from app.modulos.estoque.modelos import TipoMovimentacao
 from app.modulos.estoque.servico import movimentar
 from app.modulos.frete.modelos import FaixaFrete
@@ -220,10 +223,31 @@ async def popular_frete() -> None:
         print(f"Tabela de frete de demonstração criada ({len(FRETE_DEMO)} faixas fictícias).")
 
 
+async def popular_pagamento() -> None:
+    """Formas de pagamento FICTÍCIAS: chave e conta não existem (o admin troca em Configurações)."""
+    async with obter_fabrica_sessoes()() as db:
+        if await db.get(Configuracao, CHAVE_PAGAMENTO):
+            print("Formas de pagamento já configuradas — nada foi alterado.")
+            return
+        dados = ConfiguracoesPagamento(
+            pix_manual_ativo=True,
+            pix_chave="pix-demonstracao@elicibelts.invalid",
+            pix_titular="Elicibelts (DEMONSTRAÇÃO — não pague)",
+            transferencia_ativa=True,
+            transferencia_instrucoes="DEMONSTRAÇÃO — Banco 000, agência 0000, conta 00000-0.",
+            pix_automatico_ativo=obter_gateway() is not None,  # só com o gateway simulado
+            desconto_pix_percentual=5,
+        )
+        db.add(Configuracao(chave=CHAVE_PAGAMENTO, valor=dados.model_dump()))
+        await db.commit()
+        print("Formas de pagamento de demonstração configuradas (dados fictícios).")
+
+
 async def _executar() -> int:
     try:
         resultado = await popular()
         await popular_frete()
+        await popular_pagamento()
         return resultado
     finally:
         await obter_motor().dispose()

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import type { ResumoCarrinho, ResumoCheckout } from "../servicos/carrinho";
 import type { ProdutoDetalhe } from "../servicos/tiposCatalogo";
+import { PEDIDO_EXEMPLO } from "./dadosPedidos";
 import {
   ADMIN_LOGADO,
   CLIENTE_LOGADO,
@@ -187,33 +188,75 @@ describe("Checkout", () => {
     gratis: false,
   };
 
-  it("lista pendências, escolhe a entrega e recalcula no servidor", async () => {
+  it("escolhe entrega e pagamento, recalcula no servidor e finaliza o pedido", async () => {
+    const PIX = { codigo: "PIX_MANUAL", nome: "Pix (chave)", descricao: "Envie o comprovante.", percentual_desconto: 5 };
     const api = simularApi({
       "GET /auth/sessao": { usuario: CLIENTE_LOGADO },
       "GET /carrinho": resumo(),
       "POST /checkout/resumo": (init: RequestInit | undefined) => {
-        const corpo = JSON.parse(String(init?.body)) as { opcao_frete: string | null };
-        const escolhido = corpo.opcao_frete ? OPCAO : null;
+        const corpo = JSON.parse(String(init?.body)) as { opcao_frete: string | null; forma_pagamento: string | null };
+        const frete = corpo.opcao_frete ? OPCAO : null;
+        const forma = corpo.forma_pagamento ? PIX : null;
+        const pendencias = [
+          ...(frete ? [] : ["Escolha a forma de entrega."]),
+          ...(forma ? [] : ["Escolha a forma de pagamento."]),
+        ];
         return resposta(200, {
           carrinho: resumo(), enderecos: [ENDERECO], endereco: ENDERECO, opcoes_frete: [OPCAO],
-          frete: escolhido, total_centavos: 6000 + (escolhido ? 1500 : 0),
-          pendencias: escolhido ? [] : ["Escolha a forma de entrega."], pode_finalizar: Boolean(escolhido),
-        } satisfies ResumoCheckout); // prettier-ignore
+          frete, formas_pagamento: [PIX], forma_pagamento: forma,
+          desconto_pagamento_centavos: forma ? 300 : 0,
+          total_centavos: 6000 + (frete ? 1500 : 0) - (forma ? 300 : 0),
+          pendencias, pode_finalizar: pendencias.length === 0,
+        } satisfies ResumoCheckout);
       },
-    });
+      "POST /pedidos": () => resposta(201, { numero: "ELC-2026-000007" }),
+      "GET /pedidos/ELC-2026-000007": PEDIDO_EXEMPLO,
+    }); // prettier-ignore
     renderizarApp("/checkout");
     expect(await screen.findByText("Escolha a forma de entrega.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Ir para o pagamento" })).toBeDisabled();
+    const finalizar = screen.getByRole("button", { name: "Finalizar pedido" });
+    expect(finalizar).toBeDisabled();
 
     await userEvent.click(screen.getByRole("radio", { name: /Econômico/ }));
-    expect(await screen.findByText(/Tudo certo!/)).toBeInTheDocument();
-    expect(screen.getByText("R$ 75,00")).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("radio", { name: /Pix \(chave\)/ }));
+    expect(await screen.findByText(/ficam reservados/)).toBeInTheDocument();
+    expect(screen.getByText("Desconto da forma de pagamento")).toBeInTheDocument();
+    expect(screen.getByText("R$ 72,00")).toBeInTheDocument();
     expect(corpoEnviado(api, "/checkout/resumo")).toEqual({
       endereco_id: null,
       opcao_frete: "tabela:1",
+      forma_pagamento: "PIX_MANUAL",
     });
-  });
 
+    await userEvent.click(screen.getByRole("button", { name: "Finalizar pedido" }));
+    expect(await screen.findByText("Pedido realizado!")).toBeInTheDocument();
+    const enviado = corpoEnviado(api, "/pedidos") as Record<string, unknown>;
+    expect(enviado).toMatchObject({ endereco_id: 3, opcao_frete: "tabela:1", forma_pagamento: "PIX_MANUAL" });
+    expect(String(enviado.chave_idempotencia)).toMatch(/^[0-9a-f-]{36}$/);
+    expect(Object.keys(enviado)).not.toContain("total_centavos"); // o servidor calcula
+  }); // prettier-ignore
+
+  it("mostra o erro do servidor ao finalizar", async () => {
+    const PIX = {
+      codigo: "PIX_MANUAL",
+      nome: "Pix (chave)",
+      descricao: "",
+      percentual_desconto: 0,
+    };
+    simularApi({
+      "GET /auth/sessao": { usuario: CLIENTE_LOGADO },
+      "GET /carrinho": resumo(),
+      "POST /checkout/resumo": {
+        carrinho: resumo(), enderecos: [ENDERECO], endereco: ENDERECO, opcoes_frete: [OPCAO],
+        frete: OPCAO, formas_pagamento: [PIX], forma_pagamento: PIX, desconto_pagamento_centavos: 0,
+        total_centavos: 7500, pendencias: [], pode_finalizar: true,
+      },
+      "POST /pedidos": () => resposta(422, { erro: { codigo: "ESTOQUE_INSUFICIENTE", mensagem: "Estoque insuficiente para Correia A32." } }),
+    }); // prettier-ignore
+    renderizarApp("/checkout");
+    await userEvent.click(await screen.findByRole("button", { name: "Finalizar pedido" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Estoque insuficiente");
+  });
   it("administrador é redirecionado (checkout é só de cliente)", async () => {
     simularApi({
       "GET /auth/sessao": { usuario: ADMIN_LOGADO },

@@ -36,10 +36,10 @@ class TestMovimentar:
     async def test_historico_registra_saldos_antes_e_depois(self, db: AsyncSession) -> None:
         """RN-EST-02."""
         produto = await criar_produto(db, estoque=5)
-        mov = await movimentar(db, produto.id, TipoMovimentacao.RESERVA, 2, pedido_id=99)
+        mov = await movimentar(db, produto.id, TipoMovimentacao.RESERVA, 2, motivo="teste")
         assert (mov.fisico_antes, mov.fisico_depois) == (5, 5)
         assert (mov.reservado_antes, mov.reservado_depois) == (0, 2)
-        assert mov.pedido_id == 99
+        assert mov.motivo == "teste"
 
     async def test_nao_reserva_mais_que_o_disponivel(self, db: AsyncSession) -> None:
         """RN-EST-01: só vende se houver estoque."""

@@ -9,6 +9,7 @@ import { mensagemErro } from "../../utilitarios/erros";
 
 const ABAS = [
   { para: "/minha-conta", rotulo: "Meus dados", fim: true },
+  { para: "/minha-conta/pedidos", rotulo: "Pedidos", fim: false },
   { para: "/minha-conta/enderecos", rotulo: "Endereços", fim: false },
   { para: "/minha-conta/seguranca", rotulo: "Segurança", fim: false },
   { para: "/minha-conta/privacidade", rotulo: "Privacidade", fim: false },

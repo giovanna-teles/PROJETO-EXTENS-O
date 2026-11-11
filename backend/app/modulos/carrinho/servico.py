@@ -24,19 +24,24 @@ from app.modulos.carrinho.modelos import Carrinho, ItemCarrinho
 from app.modulos.catalogo.esquemas import ImagemPublica
 from app.modulos.catalogo.modelos import Produto
 from app.modulos.catalogo.precos import preco_atual, promocao_vigente
-from app.modulos.configuracoes.servico import obter_configuracoes_loja
+from app.modulos.configuracoes.servico import (
+    obter_configuracoes_loja,
+    obter_configuracoes_pagamento,
+)
 from app.modulos.descontos import servico as descontos
 from app.modulos.descontos.precificacao import (
     CupomNaoAplicavelErro,
     CupomParaPrecificar,
     ItemParaPrecificar,
     Precificacao,
+    percentual_de,
     precificar,
 )
 from app.modulos.frete import servico as frete
+from app.modulos.pedidos.formas_pagamento import FormaDisponivel, formas_disponiveis
 from app.modulos.usuarios import repositorio as usuarios
 from app.modulos.usuarios.esquemas import EnderecoSaida
-from app.modulos.usuarios.modelos import Usuario
+from app.modulos.usuarios.modelos import Endereco, Usuario
 from app.nucleo.banco import agora_utc
 from app.nucleo.erros import ErroAplicacao, NaoEncontradoErro, RegraNegocioErro
 
@@ -67,6 +72,8 @@ class _Calculo:
     resumo: ResumoCarrinho
     precificacao: Precificacao
     volumes: list[VolumeFrete]
+    produtos: dict[int, Produto]
+    cupom_codigo: str | None
 
 
 async def _calcular(
@@ -181,7 +188,13 @@ async def _calcular(
         valor_minimo_pedido_centavos=config.valor_minimo_pedido_centavos,
         possui_ajustes=any(i.aviso for i in itens_saida),
     )
-    return _Calculo(resumo=resumo, precificacao=precificacao, volumes=volumes)
+    return _Calculo(
+        resumo=resumo,
+        precificacao=precificacao,
+        volumes=volumes,
+        produtos=produtos,
+        cupom_codigo=resumo.cupom.codigo if resumo.cupom else None,
+    )
 
 
 async def simular(
@@ -343,10 +356,36 @@ async def cotar_frete(
 # ------------------------------------------------------------------------------- checkout
 
 
-async def resumo_checkout(
-    db: AsyncSession, usuario: Usuario, endereco_id: int | None, opcao_frete: str | None
-) -> ResumoCheckout:
-    """RF-CLI-11: revisão completa do pedido, com todas as pendências que impedem finalizar."""
+@dataclass
+class CheckoutPreparado:
+    """Tudo o que o checkout calculou — usado na revisão e, sem recálculo diferente, no pedido."""
+
+    calculo: _Calculo
+    enderecos: list[Endereco]
+    endereco: Endereco | None
+    opcoes_frete: list[OpcaoFreteSaida]
+    frete: OpcaoFreteSaida | None
+    formas_pagamento: list[FormaDisponivel]
+    forma_pagamento: FormaDisponivel | None
+    desconto_pagamento_centavos: int
+    pendencias: list[str]
+
+    @property
+    def total_centavos(self) -> int:
+        frete = self.frete.preco_centavos if self.frete else 0
+        return (
+            self.calculo.resumo.valor_produtos_centavos - self.desconto_pagamento_centavos + frete
+        )
+
+
+async def preparar_checkout(
+    db: AsyncSession,
+    usuario: Usuario,
+    endereco_id: int | None,
+    opcao_frete: str | None,
+    forma_pagamento: str | None,
+) -> CheckoutPreparado:
+    """RF-CLI-11: monta a revisão do pedido e lista TODAS as pendências que impedem finalizar."""
     carrinho = await _obter_carrinho(db, usuario.id)
     itens = [(i.produto_id, i.quantidade) for i in await _itens(db, carrinho.id)]
     calculo = await _calcular(db, itens, carrinho.cupom_codigo, usuario.id)
@@ -388,15 +427,50 @@ async def resumo_checkout(
         if opcoes and escolhida is None:
             pendencias.append("Escolha a forma de entrega.")
 
-    await db.commit()
-    total = resumo.valor_produtos_centavos + (escolhida.preco_centavos if escolhida else 0)
-    return ResumoCheckout(
-        carrinho=resumo,
-        enderecos=[EnderecoSaida.model_validate(e) for e in enderecos],
-        endereco=EnderecoSaida.model_validate(endereco) if endereco else None,
+    # RN-PAG-01 / RN-DES-04: formas habilitadas pelo admin e desconto da forma escolhida.
+    formas = formas_disponiveis(await obter_configuracoes_pagamento(db))
+    forma = next((f for f in formas if f.codigo == forma_pagamento), None)
+    if not formas:
+        pendencias.append("Nenhuma forma de pagamento disponível no momento. Fale com a loja.")
+    elif forma is None:
+        pendencias.append("Escolha a forma de pagamento.")
+    desconto_pagamento = 0
+    if forma and forma.percentual_desconto:
+        base = resumo.valor_produtos_centavos
+        desconto_pagamento = percentual_de(base, forma.percentual_desconto)
+
+    return CheckoutPreparado(
+        calculo=calculo,
+        enderecos=enderecos,
+        endereco=endereco,
         opcoes_frete=opcoes,
         frete=escolhida,
-        total_centavos=total,
+        formas_pagamento=formas,
+        forma_pagamento=forma,
+        desconto_pagamento_centavos=desconto_pagamento,
         pendencias=pendencias,
-        pode_finalizar=not pendencias,
+    )
+
+
+async def resumo_checkout(
+    db: AsyncSession,
+    usuario: Usuario,
+    endereco_id: int | None,
+    opcao_frete: str | None,
+    forma_pagamento: str | None = None,
+) -> ResumoCheckout:
+    preparado = await preparar_checkout(db, usuario, endereco_id, opcao_frete, forma_pagamento)
+    await db.commit()
+    return ResumoCheckout(
+        carrinho=preparado.calculo.resumo,
+        enderecos=[EnderecoSaida.model_validate(e) for e in preparado.enderecos],
+        endereco=EnderecoSaida.model_validate(preparado.endereco) if preparado.endereco else None,
+        opcoes_frete=preparado.opcoes_frete,
+        frete=preparado.frete,
+        formas_pagamento=preparado.formas_pagamento,
+        forma_pagamento=preparado.forma_pagamento,
+        desconto_pagamento_centavos=preparado.desconto_pagamento_centavos,
+        total_centavos=preparado.total_centavos,
+        pendencias=preparado.pendencias,
+        pode_finalizar=not preparado.pendencias,
     )

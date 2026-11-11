@@ -9,14 +9,18 @@ import { PaginaClientes } from "./paginas/admin/PaginaClientes";
 import { PaginaConfiguracoes } from "./paginas/admin/PaginaConfiguracoes";
 import { PaginaCupons } from "./paginas/admin/PaginaCupons";
 import { PaginaEstoque } from "./paginas/admin/PaginaEstoque";
+import { PaginaPedidoAdmin } from "./paginas/admin/PaginaPedidoAdmin";
+import { PaginaPedidos } from "./paginas/admin/PaginaPedidos";
 import { PaginaProdutoEdicao } from "./paginas/admin/PaginaProdutoEdicao";
 import { PaginaProdutos } from "./paginas/admin/PaginaProdutos";
 import { PaginaPainelAdmin } from "./paginas/admin/PaginaPainelAdmin";
 import { PaginaCarrinho } from "./paginas/cliente/PaginaCarrinho";
 import { PaginaCheckout } from "./paginas/cliente/PaginaCheckout";
 import { PaginaMinhaConta } from "./paginas/cliente/PaginaMinhaConta";
+import { PaginaPedidoCliente } from "./paginas/cliente/PaginaPedidoCliente";
 import { SecaoDados } from "./paginas/cliente/SecaoDados";
 import { SecaoEnderecos } from "./paginas/cliente/SecaoEnderecos";
+import { SecaoPedidos } from "./paginas/cliente/SecaoPedidos";
 import { SecaoPrivacidade } from "./paginas/cliente/SecaoPrivacidade";
 import { SecaoSeguranca } from "./paginas/cliente/SecaoSeguranca";
 import { PaginaCadastro } from "./paginas/publico/PaginaCadastro";
@@ -65,6 +69,8 @@ export function App() {
           }
         >
           <Route index element={<SecaoDados />} />
+          <Route path="pedidos" element={<SecaoPedidos />} />
+          <Route path="pedidos/:numero" element={<PaginaPedidoCliente />} />
           <Route path="enderecos" element={<SecaoEnderecos />} />
           <Route path="seguranca" element={<SecaoSeguranca />} />
           <Route path="privacidade" element={<SecaoPrivacidade />} />
@@ -84,6 +90,8 @@ export function App() {
           <Route path="categorias" element={<PaginaCategorias />} />
           <Route path="marcas" element={<PaginaMarcas />} />
           <Route path="estoque" element={<PaginaEstoque />} />
+          <Route path="pedidos" element={<PaginaPedidos />} />
+          <Route path="pedidos/:id" element={<PaginaPedidoAdmin />} />
           <Route path="cupons" element={<PaginaCupons />} />
           <Route path="configuracoes" element={<PaginaConfiguracoes />} />
           <Route path="clientes" element={<PaginaClientes />} />

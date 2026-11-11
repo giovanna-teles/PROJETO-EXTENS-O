@@ -7,9 +7,10 @@ from pydantic import Field
 
 from app.compartilhado.esquemas import EsquemaEntrada, EsquemaSaida
 from app.compartilhado.validadores import UFS
+from app.integracoes.pagamento import obter_gateway
 from app.modulos.autenticacao.dependencias import AdminLogado
 from app.modulos.configuracoes import servico
-from app.modulos.configuracoes.servico import ConfiguracoesLoja
+from app.modulos.configuracoes.servico import ConfiguracoesLoja, ConfiguracoesPagamento
 from app.modulos.frete import servico as frete
 from app.modulos.frete.modelos import TODAS_AS_UFS
 from app.nucleo.banco import BancoDados
@@ -84,6 +85,43 @@ async def salvar_loja(
             detalhes=[{"campo": "cep_origem", "mensagem": "Obrigatório para o Melhor Envio."}],
         )
     return _admin(await servico.salvar_configuracoes_loja(db, dados, admin.usuario.id, ctx))
+
+
+class ConfiguracoesPagamentoAdmin(ConfiguracoesPagamento):
+    gateway_disponivel: bool = False  # há gateway configurado no servidor para o Pix automático?
+
+
+async def _pagamento_admin(config: ConfiguracoesPagamento) -> ConfiguracoesPagamentoAdmin:
+    return ConfiguracoesPagamentoAdmin(
+        **config.model_dump(), gateway_disponivel=obter_gateway() is not None
+    )
+
+
+@roteador.get("/admin/configuracoes/pagamento", summary="Formas de pagamento")
+async def obter_pagamento(
+    _admin_logado: AdminLogado, db: BancoDados
+) -> ConfiguracoesPagamentoAdmin:
+    return await _pagamento_admin(await servico.obter_configuracoes_pagamento(db))
+
+
+@roteador.put("/admin/configuracoes/pagamento", summary="Salva as formas de pagamento")
+async def salvar_pagamento(
+    dados: ConfiguracoesPagamento, admin: AdminLogado, db: BancoDados, ctx: Contexto
+) -> ConfiguracoesPagamentoAdmin:
+    """RN-PAG-01: o admin habilita as formas; cada uma exige os dados que o cliente verá."""
+    erros = []
+    if dados.pix_manual_ativo and not (dados.pix_chave and dados.pix_titular):
+        erros.append({"campo": "pix_chave", "mensagem": "Informe a chave Pix e o titular."})
+    if dados.transferencia_ativa and not dados.transferencia_instrucoes:
+        erros.append(
+            {"campo": "transferencia_instrucoes", "mensagem": "Informe os dados bancários."}
+        )
+    if dados.pix_automatico_ativo and obter_gateway() is None:
+        erros.append({"campo": "pix_automatico_ativo", "mensagem": "Nenhum gateway configurado."})
+    if erros:
+        raise DadosInvalidosErro("Revise as formas de pagamento.", detalhes=erros)
+    salvas = await servico.salvar_configuracoes_pagamento(db, dados, admin.usuario.id, ctx)
+    return await _pagamento_admin(salvas)
 
 
 @roteador.get("/admin/frete/tabela", summary="Tabela de frete manual")

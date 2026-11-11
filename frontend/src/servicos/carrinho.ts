@@ -1,4 +1,5 @@
 import { api } from "./api";
+import type { FormaPagamento } from "./pedidos";
 import type { ImagemPublica } from "./tiposCatalogo";
 import type { Endereco } from "./tipos";
 
@@ -57,6 +58,9 @@ export interface ResumoCheckout {
   endereco: Endereco | null;
   opcoes_frete: OpcaoFrete[];
   frete: OpcaoFrete | null;
+  formas_pagamento: FormaPagamento[];
+  forma_pagamento: FormaPagamento | null;
+  desconto_pagamento_centavos: number;
   total_centavos: number;
   pendencias: string[];
   pode_finalizar: boolean;
@@ -72,9 +76,14 @@ export const carrinhoApi = {
   removerCupom: () => api.delete<ResumoCarrinho>("/carrinho/cupom"),
   cotarFrete: (cep: string, itens: ItemPedido[]) =>
     api.post<OpcaoFrete[]>("/frete/cotar", { cep, itens }),
-  checkout: (enderecoId: number | null, opcaoFrete: string | null) =>
+  checkout: (
+    enderecoId: number | null,
+    opcaoFrete: string | null,
+    formaPagamento: string | null = null,
+  ) =>
     api.post<ResumoCheckout>("/checkout/resumo", {
       endereco_id: enderecoId,
       opcao_frete: opcaoFrete,
+      forma_pagamento: formaPagamento,
     }),
 };
