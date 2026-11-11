@@ -3,7 +3,7 @@
 ## 1. Matriz de riscos
 | ID | Risco | Prob. | Impacto | Mitigação |
 |---|---|---|---|---|
-| **R-01** | **SQLite + computador pessoal não sustentarem 1.000 usuários simultâneos** — **CONFIRMADO PARCIALMENTE na Etapa 4**: 0% de erros com 1.000 usuários, mas p95 de 2,7 s; meta atingida até ~300 usuários neste notebook (ver docs/relatorios/carga-etapa-04.md) | Alta | Alto | WAL, cache, transações curtas, teste de carga cedo (Etapa 4). Plano B pronto: trocar `DATABASE_URL` para PostgreSQL |
+| **R-01** | **SQLite + computador pessoal não sustentarem 1.000 usuários simultâneos** — **CONFIRMADO PARCIALMENTE na Etapa 4**: 0% de erros com 1.000 usuários, mas p95 de 2,7 s; meta atingida até ~300 usuários neste notebook (ver docs/relatorios/carga-etapa-04.md). **Etapa 10:** 0% de erros e p95 de 970 ms com 1.000 usuários (2,8× melhor), ainda acima da meta neste notebook — ver docs/relatorios/hardening-etapa-10.md | Alta | Alto | WAL, cache, transações curtas, teste de carga cedo (Etapa 4). Plano B pronto: trocar `DATABASE_URL` para PostgreSQL |
 | **R-02** | **Loja em computador pessoal não fica acessível a clientes na internet**: os clientes externos não alcançam `localhost`; se o PC desligar, a loja sai do ar | **Alta** | **Alto** | Para uso real, publicar via túnel seguro (ex.: Cloudflare Tunnel, gratuito, com HTTPS) ou migrar para nuvem. A arquitetura é portátil (sem dependência de Windows). **Decisão da PO necessária antes do go-live** |
 | R-03 | Perda de dados (disco, exclusão acidental) | Média | Alto | Backup automático diário + cópia externa recomendada (OneDrive/Google Drive/HD externo) |
 | R-04 | Ausência de contrato com os Correios impede gerar etiqueta pela API oficial | Certa | Médio | Agregador de frete (Melhor Envio) ou modo manual |

@@ -9,7 +9,7 @@ from app.modulos.auditoria import servico as auditoria
 from app.modulos.autenticacao.senhas import gerar_hash, verificar_senha
 from app.modulos.autenticacao.servico import revogar_sessoes
 from app.modulos.autenticacao.tokens import gerar_token
-from app.modulos.usuarios import repositorio
+from app.modulos.usuarios import lgpd, repositorio
 from app.modulos.usuarios.esquemas import AtualizarPerfil, EnderecoEntrada
 from app.modulos.usuarios.modelos import Consentimento, Endereco, TipoPessoa, Usuario
 from app.nucleo.banco import agora_utc
@@ -183,7 +183,7 @@ async def exportar_dados(
             {"documento": c.documento, "versao": c.versao, "aceito_em": c.aceito_em.isoformat()}
             for c in consentimentos
         ],
-        "pedidos": [],  # preenchido a partir da Etapa 5
+        "pedidos": await lgpd.pedidos_do_titular(db, usuario.id),
     }
 
 
@@ -203,6 +203,7 @@ async def excluir_conta(
         )
 
     agora = agora_utc()
+    email_original = usuario.email
     usuario.nome = "Titular removido"
     usuario.email = f"removido-{usuario.id}@anonimizado.invalid"
     usuario.telefone = ""
@@ -218,6 +219,7 @@ async def excluir_conta(
     usuario.motivo_bloqueio = "Conta excluída pelo titular (LGPD)."
     usuario.anonimizado_em = agora
     await db.execute(delete(Endereco).where(Endereco.usuario_id == usuario.id))
+    await lgpd.anonimizar_relacionados(db, usuario.id, email_original, usuario.email)
     await revogar_sessoes(db, usuario.id)
     await auditoria.registrar(
         db, acao="CONTA_EXCLUIDA_LGPD", usuario_id=usuario.id, entidade="usuarios",

@@ -2,7 +2,7 @@
 
 Sistema de vendas online de correias para maquinário, com gestão de estoque, pedidos, envios, NF-e e financeiro.
 
-> **Status:** Etapa 9 (relatórios e dashboard) concluída. Próxima: Etapa 10, hardening.
+> **Status:** Etapa 10 (hardening) concluída — relatório em [docs/relatorios/hardening-etapa-10.md](docs/relatorios/hardening-etapa-10.md). Próxima: Etapa 11, go-live local.
 
 ## Pré-requisitos (já instalados neste computador)
 | Ferramenta | Versão |
