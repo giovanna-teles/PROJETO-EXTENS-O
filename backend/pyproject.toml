@@ -20,6 +20,8 @@ dependencies = [
     "pillow>=11.0",
     "python-multipart>=0.0.20",
     "defusedxml>=0.7.1",
+    "openpyxl>=3.1",
+    "fpdf2>=2.8",
 ]
 
 [dependency-groups]
@@ -34,6 +36,7 @@ dev = [
     "pip-audit>=2.7",
     "locust>=2.32",
     "types-defusedxml>=0.7.0.20260504",
+    "types-openpyxl>=3.1.5.20261017",
 ]
 
 [tool.uv]

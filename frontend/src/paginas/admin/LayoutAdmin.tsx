@@ -5,6 +5,7 @@ const ITENS = [
   { para: "/admin/pedidos", rotulo: "Pedidos", fim: false },
   { para: "/admin/pos-venda", rotulo: "Pós-venda", fim: false },
   { para: "/admin/financeiro", rotulo: "Financeiro", fim: false },
+  { para: "/admin/relatorios", rotulo: "Relatórios", fim: false },
   { para: "/admin/produtos", rotulo: "Produtos", fim: false },
   { para: "/admin/estoque", rotulo: "Estoque", fim: false },
   { para: "/admin/categorias", rotulo: "Categorias", fim: false },

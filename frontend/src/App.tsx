@@ -16,6 +16,7 @@ import { PaginaPedidos } from "./paginas/admin/PaginaPedidos";
 import { PaginaPosVenda } from "./paginas/admin/PaginaPosVenda";
 import { PaginaProdutoEdicao } from "./paginas/admin/PaginaProdutoEdicao";
 import { PaginaProdutos } from "./paginas/admin/PaginaProdutos";
+import { PaginaRelatorios } from "./paginas/admin/PaginaRelatorios";
 import { PaginaPainelAdmin } from "./paginas/admin/PaginaPainelAdmin";
 import { PaginaCarrinho } from "./paginas/cliente/PaginaCarrinho";
 import { PaginaCheckout } from "./paginas/cliente/PaginaCheckout";
@@ -108,6 +109,7 @@ export function App() {
           <Route path="auditoria" element={<PaginaAuditoria />} />
           <Route path="emails" element={<PaginaEmails />} />
           <Route path="financeiro" element={<PaginaFinanceiro />} />
+          <Route path="relatorios" element={<PaginaRelatorios />} />
         </Route>
 
         <Route path="*" element={<PaginaNaoEncontrada />} />

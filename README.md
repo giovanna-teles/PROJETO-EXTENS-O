@@ -2,7 +2,7 @@
 
 Sistema de vendas online de correias para maquinário, com gestão de estoque, pedidos, envios, NF-e e financeiro.
 
-> **Status:** Etapa 8 (financeiro) concluída. Próxima: Etapa 9, relatórios e dashboard.
+> **Status:** Etapa 9 (relatórios e dashboard) concluída. Próxima: Etapa 10, hardening.
 
 ## Pré-requisitos (já instalados neste computador)
 | Ferramenta | Versão |
@@ -78,6 +78,11 @@ Em **Admin → Financeiro**:
 | Cadastros e configurações | Plano de contas, fornecedores, alíquota estimada de impostos e o resumo diário de contas a pagar por e-mail. |
 
 O sistema lança sozinho a receita das vendas pagas (produtos e frete), a taxa do meio de pagamento, o custo das etiquetas e os estornos. A entrada de estoque com custo atualiza o **custo médio** do produto e pode gerar a **conta a pagar** ao fornecedor.
+
+### 2.5 Dashboard e relatórios
+- **Painel (Admin → Painel):** vendas do dia e do mês, ticket médio, contas a pagar, pedidos em andamento e o gráfico de faturamento (12 meses ou 30 dias), com tabela equivalente para leitores de tela.
+- **Admin → Relatórios:** os 15 relatórios (REL-01 a REL-15), com período e opções, na tela ou baixados em **Excel, CSV ou PDF**. "Venda" = pedido pago no período, sem compras de teste e sem cancelados.
+- **Planilha de produtos (mesma tela):** exporte, altere e importe de volta. A prévia mostra os erros linha a linha; com qualquer erro, nada é gravado. O estoque não é importado.
 
 ### 3. Rodar o sistema
 ```powershell

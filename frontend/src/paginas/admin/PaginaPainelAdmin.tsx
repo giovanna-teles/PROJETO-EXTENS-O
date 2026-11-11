@@ -7,6 +7,7 @@ import { adminCatalogo } from "../../servicos/catalogo";
 import { adminPedidos } from "../../servicos/pedidos";
 import { adminEmails } from "../../servicos/emails";
 import { adminPosVenda } from "../../servicos/posvenda";
+import { IndicadoresPainel } from "./IndicadoresPainel";
 
 const ATALHOS = [
   {
@@ -28,6 +29,11 @@ const ATALHOS = [
     para: "/admin/clientes",
     titulo: "Clientes",
     texto: "Consultar, bloquear e desbloquear clientes.",
+  },
+  {
+    para: "/admin/relatorios",
+    titulo: "Relatórios",
+    texto: "Vendas, estoque, margem e financeiro em Excel, CSV ou PDF.",
   },
   {
     para: "/admin/auditoria",
@@ -100,9 +106,7 @@ export function PaginaPainelAdmin() {
           </Link>
         </p>
       )}
-      <p className="mt-4 rounded-lg bg-primaria-50 px-4 py-3 text-primaria-900">
-        O dashboard com indicadores de vendas e financeiro chega na Etapa 9.
-      </p>
+      <IndicadoresPainel />
       <ul className="mt-6 grid gap-4 sm:grid-cols-2">
         {ATALHOS.map((atalho) => (
           <li key={atalho.para}>
