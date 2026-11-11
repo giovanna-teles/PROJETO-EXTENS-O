@@ -22,6 +22,7 @@ from app.integracoes.pagamento import obter_gateway
 from app.modulos.auditoria import servico as auditoria
 from app.modulos.estoque.modelos import TipoMovimentacao
 from app.modulos.estoque.servico import movimentar
+from app.modulos.notificacoes import eventos
 from app.modulos.pedidos.estados import validar_transicao
 from app.modulos.pedidos.modelos import Pagamento, Pedido, StatusPagamento, StatusPedido
 from app.modulos.pedidos.servico import (
@@ -101,7 +102,7 @@ async def cancelar_pedido(
 ) -> None:  # fmt: skip
     """RN-DEV-03: pedido ainda não enviado pode ser cancelado; se pago, o estorno é integral."""
     if pedido.status == StatusPedido.AGUARDANDO_PAGAMENTO:
-        await cancelar_nao_pago(db, pedido, usuario_id, motivo, ctx_ip)
+        await cancelar_nao_pago(db, pedido, usuario_id, motivo, ctx_ip, por_cliente=por_cliente)
         return
     if pedido.status not in STATUS_PAGO_NAO_ENVIADO:
         raise RegraNegocioErro(
@@ -144,6 +145,9 @@ async def cancelar_pedido(
         db, pedido, StatusPedido.CANCELADO, usuario_id,
         f"{motivo} Estorno de {_reais(estorno.valor_centavos)} {situacao}",
     )  # fmt: skip
+    await eventos.pedido_cancelado(
+        db, pedido, motivo, estorno.valor_centavos, situacao, por_cliente=por_cliente
+    )  # EM-07/EM-12
     await auditoria.registrar(
         db, acao="PEDIDO_CANCELADO", usuario_id=usuario_id, entidade="pedidos",
         entidade_id=pedido.id,
@@ -231,6 +235,7 @@ async def concluir_estorno(
         estorno.concluido_em = agora_utc()
     estorno.concluido_por_id = admin.id
     anotar(db, pedido, admin.id, f"Estorno de {_reais(estorno.valor_centavos)} realizado.")
+    await eventos.estorno_realizado(db, pedido, estorno.valor_centavos)  # EM-07
 
     if estorno.devolucao_id is not None:
         devolucao = next(d for d in pedido.devolucoes if d.id == estorno.devolucao_id)
@@ -307,6 +312,7 @@ async def solicitar_devolucao(
         f"Solicitação de devolução nº {devolucao.id} ({rotulo}) recebida. "
         "A loja vai analisar e enviar as instruções.",
     )  # fmt: skip
+    await eventos.devolucao_atualizada(db, pedido, devolucao)  # EM-08/EM-12 (RN-DEV-05)
     await auditoria.registrar(
         db, acao="DEVOLUCAO_SOLICITADA", usuario_id=usuario.id, entidade="pedidos",
         entidade_id=pedido.id, depois={"devolucao_id": devolucao.id, "tipo": dados.tipo},
@@ -354,6 +360,7 @@ async def aprovar_devolucao(
         db, pedido, admin.id,
         f"Devolução nº {devolucao.id} aprovada. Veja as instruções para enviar o produto.",
     )  # fmt: skip
+    await eventos.devolucao_atualizada(db, pedido, devolucao)  # EM-08
     await auditoria.registrar(
         db, acao="DEVOLUCAO_APROVADA", usuario_id=admin.id, entidade="pedidos",
         entidade_id=pedido.id,
@@ -379,6 +386,7 @@ async def recusar_devolucao(
     devolucao.justificativa_recusa = justificativa
     devolucao.recusada_em = agora_utc()
     anotar(db, pedido, admin.id, f"Devolução nº {devolucao.id} recusada: {justificativa}")
+    await eventos.devolucao_atualizada(db, pedido, devolucao)  # EM-08
     await auditoria.registrar(
         db, acao="DEVOLUCAO_RECUSADA", usuario_id=admin.id, entidade="pedidos",
         entidade_id=pedido.id, depois={"devolucao_id": devolucao.id}, ip=ctx.ip,
@@ -434,6 +442,7 @@ async def receber_devolucao(
         f"Produto da devolução nº {devolucao.id} recebido. "
         f"Estorno de {_reais(valor)} em andamento.",
     )  # fmt: skip
+    await eventos.devolucao_atualizada(db, pedido, devolucao)  # EM-08
     await auditoria.registrar(
         db, acao="DEVOLUCAO_RECEBIDA", usuario_id=admin.id, entidade="pedidos",
         entidade_id=pedido.id,

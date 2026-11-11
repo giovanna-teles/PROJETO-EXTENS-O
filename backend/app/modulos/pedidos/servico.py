@@ -29,6 +29,7 @@ from app.modulos.configuracoes.servico import obter_configuracoes_pagamento
 from app.modulos.descontos.modelos import Cupom, UsoCupom
 from app.modulos.estoque.modelos import TipoMovimentacao
 from app.modulos.estoque.servico import movimentar
+from app.modulos.notificacoes import eventos
 from app.modulos.pedidos.estados import validar_transicao
 from app.modulos.pedidos.modelos import (
     EventoWebhook,
@@ -236,6 +237,7 @@ async def criar_pedido(
             raise
         return await obter_pedido_do_cliente(db, usuario, existente)
 
+    itens_criados: list[ItemPedido] = []
     for item in precos.itens:
         produto = calculo.produtos[item.produto_id]
         # RN-EST-04: a reserva falha (e desfaz TUDO) se outro cliente levou a última unidade.
@@ -243,8 +245,7 @@ async def criar_pedido(
             db, item.produto_id, TipoMovimentacao.RESERVA, item.quantidade,
             usuario_id=usuario.id, pedido_id=pedido.id,
         )  # fmt: skip
-        db.add(
-            ItemPedido(
+        item_pedido = ItemPedido(
                 pedido_id=pedido.id, produto_id=item.produto_id, sku=produto.sku,
                 nome=produto.nome, ncm=produto.ncm, quantidade=item.quantidade,
                 preco_unitario_centavos=item.preco_unitario_centavos,
@@ -253,8 +254,9 @@ async def criar_pedido(
                 desconto_cupom_centavos=item.desconto_cupom_centavos,
                 custo_unitario_centavos=produto.preco_custo_centavos,
                 total_centavos=item.total_centavos,
-            )
         )  # fmt: skip
+        db.add(item_pedido)
+        itens_criados.append(item_pedido)
 
     db.add(
         HistoricoStatusPedido(
@@ -263,7 +265,9 @@ async def criar_pedido(
             observacao="Pedido realizado.",
         )
     )  # fmt: skip
-    db.add(await _criar_pagamento(pedido, forma, config_pagamento))
+    pagamento = await _criar_pagamento(pedido, forma, config_pagamento)
+    db.add(pagamento)
+    await eventos.pedido_criado(db, pedido, itens_criados, pagamento.instrucoes)  # EM-03/EM-09
     if cupom_id:
         db.add(UsoCupom(cupom_id=cupom_id, usuario_id=usuario.id, pedido_id=pedido.id))
     await carrinho.esvaziar(db, usuario.id)
@@ -389,6 +393,7 @@ async def _confirmar_pagamento(
     await mudar_status(
         db, pedido, StatusPedido.PAGO, usuario_id, observacao or "Pagamento confirmado."
     )
+    await eventos.pagamento_aprovado(db, pedido)  # EM-04/EM-10
     await auditoria.registrar(
         db, acao="PAGAMENTO_CONFIRMADO", usuario_id=usuario_id, entidade="pedidos",
         entidade_id=pedido.id,
@@ -413,8 +418,9 @@ async def confirmar_pagamento_manual(
 
 
 async def cancelar_nao_pago(
-    db: AsyncSession, pedido: Pedido, usuario_id: int | None, motivo: str, ctx_ip: str | None
-) -> None:
+    db: AsyncSession, pedido: Pedido, usuario_id: int | None, motivo: str, ctx_ip: str | None,
+    *, por_cliente: bool = False,
+) -> None:  # fmt: skip
     """Cancela pedido NÃO pago e devolve a reserva ao estoque (RN-EST-05).
 
     Pedido já pago é cancelado com estorno em `posvenda.devolucoes.cancelar_pedido`.
@@ -435,6 +441,7 @@ async def cancelar_nao_pago(
     pedido.motivo_cancelamento = motivo
     pedido.expira_em = None
     await mudar_status(db, pedido, StatusPedido.CANCELADO, usuario_id, motivo)
+    await eventos.pedido_cancelado(db, pedido, motivo, None, None, por_cliente=por_cliente)
     await auditoria.registrar(
         db, acao="PEDIDO_CANCELADO", usuario_id=usuario_id, entidade="pedidos",
         entidade_id=pedido.id, depois={"numero": pedido.numero, "motivo": motivo}, ip=ctx_ip,

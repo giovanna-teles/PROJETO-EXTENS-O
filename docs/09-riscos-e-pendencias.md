@@ -27,7 +27,7 @@
 | P-05 | Agregador de frete: Melhor Envio — **integração pronta (Etapa 4)**; falta criar a conta e gerar o token | Etapa 11 |
 | P-06 | Gateway de pagamento (Pix automático/cartão) — **Etapa 5: loja já vende com Pix pela chave e transferência (confirmação manual)**; o gateway real entra pelo mesmo adaptador do simulado | Etapa 11 |
 | P-07 | Provedor de NF-e + contador — **Etapa 6: NF-e anexada manualmente (XML emitido fora) e emissor simulado prontos**; falta escolher o provedor (Focus NFe, NFE.io, PlugNotas…), o certificado A1 e a validação de NCM/CFOP/regime pelo contador | Etapa 11 |
-| P-08 | Provedor de e-mail (SMTP) | Etapa 7 |
+| P-08 | Provedor de e-mail (SMTP) — **Etapa 7: envio SMTP pronto e configurável pelo `.env`**; falta escolher o provedor (Gmail Workspace, Microsoft 365, Brevo…), criar a conta do remetente e configurar SPF/DKIM do domínio | Etapa 11 |
 | P-09 | Dados da empresa e CEP de origem — **telas prontas em Admin → Configurações**; falta a empresa preencher | Etapa 11 |
 | P-10 | Encarregado de dados (DPO) para a Política de Privacidade | Etapa 11 |
 | P-11 | Logo | — |
@@ -37,4 +37,6 @@
 | P-15 | ~~Cancelamento de pedido JÁ PAGO e devoluções~~ **Decidido e entregue na Etapa 6**: o cliente informa a chave Pix e o admin faz o Pix e anexa o comprovante; devolução parcial por item; frete de retorno por instruções do admin | — |
 | P-16 | Valor sugerido do estorno na devolução: parte paga pelos itens (com cupom e desconto do Pix); o frete de ida só entra quando a devolução completa o pedido inteiro. O admin pode ajustar ao aprovar. Confirmar | Etapa 11 |
 | P-17 | Troca de produto com defeito (CDC art. 18): hoje o sistema registra a devolução e o estorno; a **troca** (novo envio sem nova cobrança) é combinada fora do sistema. Precisa de fluxo próprio? | Etapa 11 |
+| P-19 | Avisos ao administrador (EM-09 a EM-12) vão para o e-mail do **único administrador** (RN-ADM-01). Precisa de outro endereço (ex.: e-mail da loja)? | Etapa 11 |
+| P-20 | EM-13 (contas a pagar vencendo) depende do financeiro: entra na Etapa 8 | Etapa 8 |
 | P-18 | Prazo de cancelamento da NF-e: usado o padrão de 24 h (RN-NFE-03). Confirmar com o contador o prazo da SEFAZ da UF da empresa | Etapa 11 |

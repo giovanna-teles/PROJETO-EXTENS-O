@@ -10,6 +10,7 @@ const ITENS = [
   { para: "/admin/marcas", rotulo: "Marcas", fim: false },
   { para: "/admin/cupons", rotulo: "Cupons", fim: false },
   { para: "/admin/clientes", rotulo: "Clientes", fim: false },
+  { para: "/admin/emails", rotulo: "E-mails", fim: false },
   { para: "/admin/auditoria", rotulo: "Auditoria", fim: false },
   { para: "/admin/configuracoes", rotulo: "Configurações", fim: false },
 ] as const;

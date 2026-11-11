@@ -24,6 +24,7 @@ from app.modulos.estoque.modelos import (
     MovimentacaoEstoque,
     TipoMovimentacao,
 )
+from app.modulos.notificacoes import eventos
 from app.nucleo.erros import DadosInvalidosErro, NaoEncontradoErro, RegraNegocioErro
 from app.nucleo.logs import obter_logger
 from app.nucleo.requisicao import ContextoRequisicao
@@ -94,7 +95,13 @@ async def movimentar(
             estoque_fisico=FISICO + efeito.delta_fisico,
             estoque_reservado=RESERVADO + efeito.delta_reservado,
         )
-        .returning(Produto.estoque_fisico, Produto.estoque_reservado, Produto.estoque_minimo)
+        .returning(
+            Produto.estoque_fisico,
+            Produto.estoque_reservado,
+            Produto.estoque_minimo,
+            Produto.sku,
+            Produto.nome,
+        )
         .execution_options(synchronize_session=False)
     )
     linha = resultado.first()
@@ -103,7 +110,7 @@ async def movimentar(
             raise NaoEncontradoErro("Produto não encontrado.")
         raise EstoqueInsuficienteErro(_mensagem_insuficiente(tipo))
 
-    fisico, reservado, minimo = linha
+    fisico, reservado, minimo, sku, nome = linha
     movimentacao = MovimentacaoEstoque(
         produto_id=produto_id,
         tipo=tipo,
@@ -127,11 +134,12 @@ async def movimentar(
             objeto.estoque_fisico = fisico
             objeto.estoque_reservado = reservado
 
-    if fisico - reservado < minimo:
-        # RN-EST-07: o alerta aparece no painel; o e-mail ao admin (EM-11) entra na Etapa 7.
-        logger.info(
-            "estoque_abaixo_do_minimo", produto_id=produto_id, disponivel=fisico - reservado
-        )
+    disponivel = fisico - reservado
+    disponivel_antes = (fisico - efeito.delta_fisico) - (reservado - efeito.delta_reservado)
+    if disponivel < minimo <= disponivel_antes:
+        # RN-EST-07: alerta no painel + e-mail ao admin (EM-11) só quando CRUZA o mínimo.
+        logger.info("estoque_abaixo_do_minimo", produto_id=produto_id, disponivel=disponivel)
+        await eventos.estoque_abaixo_do_minimo(db, sku, nome, disponivel, minimo)
     cache_catalogo.limpar()
     return movimentacao
 

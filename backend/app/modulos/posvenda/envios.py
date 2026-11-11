@@ -16,6 +16,7 @@ from app.integracoes.envio import (
 from app.modulos.auditoria import servico as auditoria
 from app.modulos.catalogo.modelos import Produto
 from app.modulos.configuracoes.servico import ConfiguracoesEmpresa, obter_configuracoes_empresa
+from app.modulos.notificacoes import eventos
 from app.modulos.pedidos.estados import validar_transicao
 from app.modulos.pedidos.modelos import Pedido, StatusPedido
 from app.modulos.pedidos.servico import anotar, mudar_status, obter_pedido_admin
@@ -199,6 +200,7 @@ async def marcar_enviado(
     await mudar_status(
         db, pedido, StatusPedido.ENVIADO, admin.id, f"{texto} {observacao or ''}".strip()
     )
+    await eventos.pedido_enviado(db, pedido, nota_saida_autorizada(pedido))  # EM-05
     await auditoria.registrar(
         db, acao="PEDIDO_ENVIADO", usuario_id=admin.id, entidade="pedidos",
         entidade_id=pedido.id, depois={"rastreio": envio.codigo_rastreio}, ip=ctx_ip,
@@ -221,6 +223,7 @@ async def marcar_entregue(
         observacao or ("Entrega confirmada pelo rastreio." if usuario_id is None
                        else "Entrega confirmada pela loja."),
     )  # fmt: skip
+    await eventos.pedido_entregue(db, pedido)  # EM-06
     await auditoria.registrar(
         db, acao="PEDIDO_ENTREGUE", usuario_id=usuario_id, entidade="pedidos",
         entidade_id=pedido.id, ip=ctx_ip,

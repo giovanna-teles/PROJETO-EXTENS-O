@@ -8,6 +8,7 @@ import { PaginaCategorias, PaginaMarcas } from "./paginas/admin/PaginaCategorias
 import { PaginaClientes } from "./paginas/admin/PaginaClientes";
 import { PaginaConfiguracoes } from "./paginas/admin/PaginaConfiguracoes";
 import { PaginaCupons } from "./paginas/admin/PaginaCupons";
+import { PaginaEmails } from "./paginas/admin/PaginaEmails";
 import { PaginaEstoque } from "./paginas/admin/PaginaEstoque";
 import { PaginaPedidoAdmin } from "./paginas/admin/PaginaPedidoAdmin";
 import { PaginaPedidos } from "./paginas/admin/PaginaPedidos";
@@ -104,6 +105,7 @@ export function App() {
           <Route path="clientes" element={<PaginaClientes />} />
           <Route path="clientes/:id" element={<PaginaClienteDetalhe />} />
           <Route path="auditoria" element={<PaginaAuditoria />} />
+          <Route path="emails" element={<PaginaEmails />} />
         </Route>
 
         <Route path="*" element={<PaginaNaoEncontrada />} />

@@ -10,6 +10,7 @@ import asyncio
 import contextlib
 from collections.abc import AsyncIterator
 
+from app.modulos.notificacoes.fila import processar_fila
 from app.modulos.pedidos.servico import expirar_pedidos
 from app.modulos.posvenda.envios import atualizar_rastreios_pendentes
 from app.nucleo.banco import obter_fabrica_sessoes
@@ -23,7 +24,8 @@ async def executar_uma_vez() -> int:
     async with obter_fabrica_sessoes()() as db:
         expirados = await expirar_pedidos(db)
         await atualizar_rastreios_pendentes(db)
-        return expirados
+    await processar_fila()  # e-mails pendentes e novas tentativas (Etapa 7)
+    return expirados
 
 
 async def _laco(intervalo_segundos: int) -> None:

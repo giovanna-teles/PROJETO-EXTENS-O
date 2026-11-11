@@ -85,8 +85,18 @@ class Configuracoes(BaseSettings):
     etiquetas_simuladas: bool = False
 
     # ---- Integrações (adaptadores — ADR-06)
-    provedor_email: Literal["console"] = "console"
+    # E-mail (Etapa 7). "console" grava em arquivo (desenvolvimento); "smtp" envia de verdade.
+    # A senha SMTP NUNCA fica no código nem no banco: só na variável SMTP_SENHA (pendência P-08).
+    provedor_email: Literal["console", "smtp"] = "console"
     pasta_emails: Path = RAIZ_PROJETO / "dados" / "emails"
+    smtp_host: str | None = None
+    smtp_porta: int = 587
+    smtp_usuario: str | None = None
+    smtp_senha: str | None = None
+    smtp_seguranca: Literal["starttls", "ssl", "nenhuma"] = "starttls"
+    smtp_tempo_limite_segundos: float = 20.0
+    email_remetente: str = "Elicibelts <nao-responda@elicibelts.invalid>"
+    email_responder_para: str | None = None  # ex.: e-mail de atendimento da loja
     provedor_cep: Literal["viacep", "simulado"] = "viacep"
     # Melhor Envio (agregador de frete — RN-FRE-02). O token NUNCA fica no código nem no banco:
     # só nesta variável de ambiente. Sem token, o sistema usa a tabela de frete manual.

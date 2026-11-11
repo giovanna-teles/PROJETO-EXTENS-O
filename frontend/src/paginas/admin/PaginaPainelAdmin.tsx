@@ -5,6 +5,7 @@ import { useCarregar } from "../../hooks/useCarregar";
 import { useTituloPagina } from "../../hooks/useTituloPagina";
 import { adminCatalogo } from "../../servicos/catalogo";
 import { adminPedidos } from "../../servicos/pedidos";
+import { adminEmails } from "../../servicos/emails";
 import { adminPosVenda } from "../../servicos/posvenda";
 
 const ATALHOS = [
@@ -48,6 +49,8 @@ export function PaginaPainelAdmin() {
   const posVenda = useCarregar((signal) => adminPosVenda.pendencias(signal), []);
   const devolucoesSolicitadas = posVenda.dados?.devolucoes_solicitadas ?? 0;
   const estornosPendentes = posVenda.dados?.estornos_pendentes ?? 0;
+  const emails = useCarregar((signal) => adminEmails.situacao(signal), []);
+  const emailsFalhos = emails.dados?.falhas ?? 0;
 
   return (
     <section aria-labelledby="titulo-painel">
@@ -78,6 +81,14 @@ export function PaginaPainelAdmin() {
           )}
           <Link to="/admin/pos-venda" className="font-semibold underline">
             Ver pós-venda
+          </Link>
+        </p>
+      )}
+      {emailsFalhos > 0 && (
+        <p className="mt-4 rounded-lg border-l-4 border-perigo-700 bg-red-50 px-4 py-3 text-red-900">
+          <strong>{emailsFalhos} e-mail(s)</strong> não puderam ser enviados.{" "}
+          <Link to="/admin/emails?status=FALHOU" className="font-semibold underline">
+            Ver e-mails
           </Link>
         </p>
       )}

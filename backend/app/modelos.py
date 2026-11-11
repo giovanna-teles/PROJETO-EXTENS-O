@@ -12,6 +12,7 @@ from app.modulos.configuracoes.modelos import Configuracao
 from app.modulos.descontos.modelos import Cupom, FaixaDescontoQuantidade, UsoCupom
 from app.modulos.estoque.modelos import MovimentacaoEstoque
 from app.modulos.frete.modelos import FaixaFrete
+from app.modulos.notificacoes.modelos import EmailSaida
 from app.modulos.pedidos.modelos import (
     EventoWebhook,
     HistoricoStatusPedido,
@@ -32,6 +33,7 @@ __all__ = [
     "Consentimento",
     "Cupom",
     "Devolucao",
+    "EmailSaida",
     "Endereco",
     "Envio",
     "Estorno",

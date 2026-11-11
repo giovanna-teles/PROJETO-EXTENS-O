@@ -2,7 +2,7 @@
 
 Sistema de vendas online de correias para maquinário, com gestão de estoque, pedidos, envios, NF-e e financeiro.
 
-> **Status:** Etapa 6 (envio, NF-e e pós-venda) concluída. Próxima: Etapa 7, e-mails.
+> **Status:** Etapa 7 (e-mails) concluída. Próxima: Etapa 8, financeiro.
 
 ## Pré-requisitos (já instalados neste computador)
 | Ferramenta | Versão |
@@ -77,7 +77,9 @@ A lista **Admin → Pós-venda** mostra os estornos a fazer e as devoluções. O
 | Desenvolvimento | http://localhost:5173 | http://localhost:8000/api/docs |
 | Produção | http://localhost:8000 | (desativada por segurança) |
 
-> **E-mails em desenvolvimento:** ainda não há provedor de e-mail configurado (Etapa 7). Por isso, as mensagens (confirmação de cadastro, redefinição de senha) são **gravadas em `dados\emails\`**. Abra o arquivo `.html` no navegador e clique no link.
+> **E-mails:** sem SMTP configurado, todas as mensagens são **gravadas em `dados\emails\`** (abra o `.html` no navegador). Para enviar de verdade, preencha no `.env` as variáveis `PROVEDOR_EMAIL=smtp`, `SMTP_HOST`, `SMTP_PORTA`, `SMTP_USUARIO`, `SMTP_SENHA` e `EMAIL_REMETENTE` (veja o `.env.example`) e use **Admin → E-mails → Enviar e-mail de teste para mim**.
+>
+> Os e-mails de pedido, pagamento, envio, entrega, cancelamento, devolução e estoque baixo (EM-03 a EM-12) passam por uma **fila**: se o envio falhar, o sistema tenta de novo (1 min, 5 min, 30 min, 2 h e 6 h). Os que falharem em todas as tentativas aparecem em **Admin → E-mails** com o botão **Reenviar**. Os e-mails com link de segurança (confirmação de cadastro e troca de senha) saem na hora e não ficam guardados.
 
 ### 4. Testar tudo (OBRIGATÓRIO antes de cada entrega)
 ```powershell
