@@ -31,6 +31,7 @@ dev = [
     "mypy>=1.13",
     "pre-commit>=4.0",
     "pip-audit>=2.7",
+    "locust>=2.32",
 ]
 
 [tool.uv]
@@ -51,7 +52,8 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"testes/**" = ["S101", "PLR2004", "S105", "S106"]  # assert e valores literais são normais em testes
+"testes/**" = ["S101", "PLR2004", "S105", "S106", "E501"]  # asserts, literais e tabelas de dados
+"testes/carga/**" = ["S311"]  # sorteio de navegação simulada, não é criptografia
 "app/compartilhado/validadores.py" = ["PLR2004"]  # tamanhos fixos de documentos (CPF=11, CNPJ=14...)
 "scripts/**" = ["T201", "PLR2004"]  # scripts de terminal usam print; dados de demonstração
 

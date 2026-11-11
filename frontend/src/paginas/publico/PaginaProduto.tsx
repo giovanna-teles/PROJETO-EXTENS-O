@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 
+import { CompraProduto } from "../../componentes/carrinho/CompraProduto";
 import { Disponibilidade } from "../../componentes/catalogo/Disponibilidade";
 import { ImagemProduto } from "../../componentes/catalogo/ImagemProduto";
 import { Preco, SeloPromocao } from "../../componentes/catalogo/Preco";
@@ -162,12 +163,7 @@ export function PaginaProduto() {
             </p>
           )}
           <Disponibilidade quantidade={produto.estoque_disponivel} />
-          <div className="rounded-xl bg-primaria-50 p-4 text-primaria-900">
-            <p className="font-semibold">Compra online em breve</p>
-            <p className="text-sm">
-              O carrinho, o cálculo de frete pelo CEP e o pagamento chegam nas próximas etapas.
-            </p>
-          </div>
+          <CompraProduto produto={produto} />
           {produto.descricao && (
             <section aria-labelledby="titulo-descricao">
               <h2 id="titulo-descricao" className="text-xl font-bold text-primaria-900">

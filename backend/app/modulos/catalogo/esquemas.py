@@ -332,12 +332,16 @@ class ProdutoDetalhe(ProdutoResumo):
     peso_gramas: int
     promocao_fim_em: datetime | None
     imagens: list[ImagemPublica]
+    # RN-DES-03: ex.: [{quantidade_minima: 10, percentual_desconto: 5}]
+    faixas_desconto: list[dict[str, int]] = Field(default_factory=list)
 
     @classmethod
     def de_produto_completo(cls, produto: Produto, agora: datetime) -> "ProdutoDetalhe":
         resumo = ProdutoResumo.de_produto(produto, agora).model_dump()
         campos = {
-            campo: getattr(produto, campo) for campo in cls.model_fields if campo not in resumo
+            campo: getattr(produto, campo)
+            for campo in cls.model_fields
+            if campo not in resumo and hasattr(produto, campo)
         }
         campos["imagens"] = [ImagemPublica.model_validate(i) for i in produto.imagens]
         if not resumo["em_promocao"]:

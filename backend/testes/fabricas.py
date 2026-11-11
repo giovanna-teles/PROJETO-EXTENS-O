@@ -67,6 +67,25 @@ async def criar_produto(
     return produto
 
 
+async def criar_tabela_frete(db: AsyncSession) -> None:
+    """Econômico (todas as UFs + preço especial em SP) e Expresso, até 1 kg e até 10 kg."""
+    from app.modulos.frete.modelos import FaixaFrete  # noqa: PLC0415
+
+    db.add_all(
+        [
+            FaixaFrete(servico="Econômico", uf="*", peso_maximo_gramas=1000, preco_centavos=2000,
+                       prazo_dias_uteis=8),
+            FaixaFrete(servico="Econômico", uf="*", peso_maximo_gramas=10000, preco_centavos=3500,
+                       prazo_dias_uteis=9),
+            FaixaFrete(servico="Econômico", uf="SP", peso_maximo_gramas=10000, preco_centavos=1500,
+                       prazo_dias_uteis=3),
+            FaixaFrete(servico="Expresso", uf="*", peso_maximo_gramas=1000, preco_centavos=4000,
+                       prazo_dias_uteis=2),
+        ]
+    )  # fmt: skip
+    await db.commit()
+
+
 def imagem_png(largura: int = 40, altura: int = 30, cor: str = "blue") -> bytes:
     saida = BytesIO()
     Image.new("RGB", (largura, altura), cor).save(saida, format="PNG")

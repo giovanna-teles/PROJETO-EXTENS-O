@@ -14,9 +14,12 @@ from fastapi.staticfiles import StaticFiles
 from app import __version__
 from app.modulos.auditoria.rotas import roteador as roteador_auditoria
 from app.modulos.autenticacao.rotas import roteador as roteador_autenticacao
+from app.modulos.carrinho.rotas import roteador as roteador_carrinho
 from app.modulos.catalogo.rotas import roteador as roteador_catalogo
 from app.modulos.catalogo.rotas_admin import roteador as roteador_admin_catalogo
 from app.modulos.cep.rotas import roteador as roteador_cep
+from app.modulos.configuracoes.rotas import roteador as roteador_configuracoes
+from app.modulos.descontos.rotas_admin import roteador as roteador_admin_descontos
 from app.modulos.estoque.rotas_admin import roteador as roteador_admin_estoque
 from app.modulos.saude.rotas import roteador as roteador_saude
 from app.modulos.usuarios.rotas import roteador as roteador_minha_conta
@@ -59,7 +62,8 @@ def criar_app(config: Configuracoes | None = None) -> FastAPI:
     registrar_tratadores_erro(app)
 
     # Ordem: o último adicionado é o mais externo.
-    app.add_middleware(GZipMiddleware, minimum_size=1000)
+    # Nível 5: quase o mesmo tamanho do nível 9 (padrão), com bem menos processamento (RNF-01).
+    app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=5)
     if not config.eh_producao:
         app.add_middleware(
             CORSMiddleware,
@@ -78,8 +82,11 @@ def criar_app(config: Configuracoes | None = None) -> FastAPI:
         roteador_minha_conta,
         roteador_cep,
         roteador_catalogo,
+        roteador_carrinho,
+        roteador_configuracoes,
         roteador_admin_clientes,
         roteador_admin_catalogo,
+        roteador_admin_descontos,
         roteador_admin_estoque,
         roteador_auditoria,
     ):

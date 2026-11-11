@@ -5,6 +5,7 @@ import { vi } from "vitest";
 import type { Mock } from "vitest";
 
 import { App } from "../App";
+import { ProvedorCarrinho } from "../contexto/CarrinhoContexto";
 import { ProvedorSessao } from "../contexto/SessaoContexto";
 import type { UsuarioSessao } from "../servicos/tipos";
 
@@ -12,7 +13,9 @@ import type { UsuarioSessao } from "../servicos/tipos";
 export function renderizarComRota(elemento: ReactElement, rota = "/") {
   return render(
     <MemoryRouter initialEntries={[rota]}>
-      <ProvedorSessao>{elemento}</ProvedorSessao>
+      <ProvedorSessao>
+        <ProvedorCarrinho>{elemento}</ProvedorCarrinho>
+      </ProvedorSessao>
     </MemoryRouter>,
   );
 }

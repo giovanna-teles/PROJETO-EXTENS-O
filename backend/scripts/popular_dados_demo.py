@@ -22,6 +22,7 @@ from app.modulos.catalogo.cache import cache_catalogo
 from app.modulos.catalogo.modelos import Categoria, Marca, Produto
 from app.modulos.estoque.modelos import TipoMovimentacao
 from app.modulos.estoque.servico import movimentar
+from app.modulos.frete.modelos import FaixaFrete
 from app.nucleo.banco import agora_utc, obter_fabrica_sessoes, obter_motor
 
 CATEGORIAS = [
@@ -190,9 +191,40 @@ async def popular() -> int:
     return 0
 
 
+# Tabela de frete FICTÍCIA (serviço, UF, peso máx. g, preço R$, prazo dias úteis) — só para a
+# demonstração funcionar; os valores reais são definidos pelo admin em Configurações.
+FRETE_DEMO = [
+    ("Econômico", "*", 1_000, 19.90, 8),
+    ("Econômico", "*", 5_000, 29.90, 9),
+    ("Econômico", "*", 30_000, 59.90, 10),
+    ("Econômico", "SP", 5_000, 14.90, 4),
+    ("Expresso", "*", 1_000, 34.90, 3),
+    ("Expresso", "*", 5_000, 49.90, 4),
+    ("Expresso", "*", 30_000, 89.90, 5),
+]
+
+
+async def popular_frete() -> None:
+    async with obter_fabrica_sessoes()() as db:
+        if await db.scalar(select(func.count(FaixaFrete.id))):
+            print("Tabela de frete já possui dados — nada foi alterado.")
+            return
+        db.add_all(
+            FaixaFrete(
+                servico=servico, uf=uf, peso_maximo_gramas=peso,
+                preco_centavos=round(preco * 100), prazo_dias_uteis=prazo,
+            )
+            for servico, uf, peso, preco, prazo in FRETE_DEMO
+        )  # fmt: skip
+        await db.commit()
+        print(f"Tabela de frete de demonstração criada ({len(FRETE_DEMO)} faixas fictícias).")
+
+
 async def _executar() -> int:
     try:
-        return await popular()
+        resultado = await popular()
+        await popular_frete()
+        return resultado
     finally:
         await obter_motor().dispose()
 

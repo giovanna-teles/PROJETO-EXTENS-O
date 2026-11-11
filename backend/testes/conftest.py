@@ -21,6 +21,8 @@ from app.main import criar_app
 from app.modelos import Base  # registra todas as tabelas no metadata
 from app.modulos.autenticacao import senhas, servico
 from app.modulos.autenticacao.dependencias import CABECALHO_CSRF, COOKIE_CSRF
+from app.modulos.catalogo.cache import cache_catalogo
+from app.modulos.configuracoes import servico as configuracoes_loja
 from app.nucleo import banco, criptografia
 from app.nucleo.config import Ambiente, Configuracoes, obter_configuracoes
 from app.nucleo.limitador import limitador
@@ -36,6 +38,8 @@ def _limpar_caches() -> None:
     senhas.limpar_cache()
     cep.obter_consultor_cep.cache_clear()
     limitador.limpar()
+    cache_catalogo.limpar()
+    configuracoes_loja.limpar_cache()
 
 
 @pytest.fixture

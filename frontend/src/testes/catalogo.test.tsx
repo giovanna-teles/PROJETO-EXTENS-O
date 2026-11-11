@@ -177,6 +177,7 @@ describe("Página do produto", () => {
     unidade_comercial: "UN",
     peso_gramas: 150,
     promocao_fim_em: "2026-12-10T15:00:00Z",
+    faixas_desconto: [],
     imagens: [
       { url: "/imagens/produtos/a.webp", texto_alternativo: "Correia de frente" },
       { url: "/imagens/produtos/b.webp", texto_alternativo: "Correia de lado" },

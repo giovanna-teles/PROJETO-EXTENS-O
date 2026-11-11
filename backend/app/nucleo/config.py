@@ -72,6 +72,11 @@ class Configuracoes(BaseSettings):
     provedor_email: Literal["console"] = "console"
     pasta_emails: Path = RAIZ_PROJETO / "dados" / "emails"
     provedor_cep: Literal["viacep", "simulado"] = "viacep"
+    # Melhor Envio (agregador de frete — RN-FRE-02). O token NUNCA fica no código nem no banco:
+    # só nesta variável de ambiente. Sem token, o sistema usa a tabela de frete manual.
+    melhor_envio_token: str | None = None
+    melhor_envio_ambiente: Literal["sandbox", "producao"] = "sandbox"
+    melhor_envio_user_agent: str = "Elicibelts"
 
     # ---- LGPD: versões vigentes dos documentos aceitos no cadastro
     versao_termos: str = "1.0"

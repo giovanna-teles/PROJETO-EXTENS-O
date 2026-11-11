@@ -2,7 +2,7 @@
 
 Sistema de vendas online de correias para maquinário, com gestão de estoque, pedidos, envios, NF-e e financeiro.
 
-> **Status:** Etapa 3 (catálogo e estoque) concluída. Próxima: Etapa 4, carrinho, descontos e frete.
+> **Status:** Etapa 4 (carrinho, descontos e frete) concluída. Próxima: Etapa 5, pagamentos e pedidos.
 
 ## Pré-requisitos (já instalados neste computador)
 | Ferramenta | Versão |
@@ -65,6 +65,13 @@ Executa, nesta ordem, e para na primeira falha:
 2. **Front-end:** formatação, lint (incluindo regras de acessibilidade), tipos, testes e build.
 3. **E2E:** o sistema real rodando no Chromium, Firefox, WebKit (Safari) e num celular, com verificação automática de acessibilidade WCAG 2.1 AA.
 4. **Segurança:** busca de vulnerabilidades conhecidas nas dependências.
+
+### Teste de carga (desempenho)
+```powershell
+.\scripts\teste_carga.ps1                                  # 1.000 usuários por 2 minutos
+.\scripts\teste_carga.ps1 -Usuarios 300 -Duracao 90s       # outra carga
+```
+O teste sobe a loja num banco separado (`dados\carga\`) e mostra o tempo de resposta (p95) e a taxa de erros. Resultados da Etapa 4: [docs/relatorios/carga-etapa-04.md](docs/relatorios/carga-etapa-04.md).
 
 ### Comandos individuais
 ```powershell

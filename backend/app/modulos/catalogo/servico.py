@@ -23,6 +23,7 @@ from app.modulos.catalogo.esquemas import (
 )
 from app.modulos.catalogo.modelos import Categoria, Marca, Produto
 from app.modulos.catalogo.precos import condicao_promocao_vigente, expressao_preco_atual
+from app.modulos.descontos.servico import faixas_por_produto
 from app.nucleo.banco import agora_utc
 from app.nucleo.erros import NaoEncontradoErro
 
@@ -129,7 +130,12 @@ async def obter_produto(db: AsyncSession, slug: str) -> ProdutoDetalhe:
     produto = await db.scalar(_consulta_visivel().where(Produto.slug == slug))
     if produto is None:
         raise NaoEncontradoErro("Produto não encontrado.")
-    return ProdutoDetalhe.de_produto_completo(produto, agora_utc())
+    detalhe = ProdutoDetalhe.de_produto_completo(produto, agora_utc())
+    faixas = (await faixas_por_produto(db, [produto.id])).get(produto.id, ())
+    detalhe.faixas_desconto = [
+        {"quantidade_minima": q, "percentual_desconto": p} for q, p in faixas
+    ]
+    return detalhe
 
 
 async def _categorias_com_contagem(db: AsyncSession) -> list[CategoriaVitrine]:

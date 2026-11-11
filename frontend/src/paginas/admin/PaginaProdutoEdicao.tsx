@@ -15,6 +15,7 @@ import type { ProdutoAdmin, ProdutoEntrada, TipoMovimentacao } from "../../servi
 import { reaisParaCentavos } from "../../utilitarios/dinheiro";
 import { mensagemErro } from "../../utilitarios/erros";
 import { formatarDataHora } from "../../utilitarios/formatacao";
+import { FaixasDescontoProduto } from "./FaixasDescontoProduto";
 import { FormularioProduto } from "./FormularioProduto";
 
 type Mensagem = { tipo: "sucesso" | "erro"; texto: string } | null;
@@ -428,6 +429,7 @@ export function PaginaProdutoEdicao() {
       {atual && (
         <>
           <GerenciarImagens produto={atual} aoAtualizar={produto.definirDados} />
+          <FaixasDescontoProduto produtoId={atual.id} />
           <EstoqueProduto
             produto={atual}
             // Atualiza só os dados (sem "carregando"), para não apagar a mensagem da seção.

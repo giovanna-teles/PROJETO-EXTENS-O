@@ -6,10 +6,14 @@ import { PaginaAuditoria } from "./paginas/admin/PaginaAuditoria";
 import { PaginaClienteDetalhe } from "./paginas/admin/PaginaClienteDetalhe";
 import { PaginaCategorias, PaginaMarcas } from "./paginas/admin/PaginaCategorias";
 import { PaginaClientes } from "./paginas/admin/PaginaClientes";
+import { PaginaConfiguracoes } from "./paginas/admin/PaginaConfiguracoes";
+import { PaginaCupons } from "./paginas/admin/PaginaCupons";
 import { PaginaEstoque } from "./paginas/admin/PaginaEstoque";
 import { PaginaProdutoEdicao } from "./paginas/admin/PaginaProdutoEdicao";
 import { PaginaProdutos } from "./paginas/admin/PaginaProdutos";
 import { PaginaPainelAdmin } from "./paginas/admin/PaginaPainelAdmin";
+import { PaginaCarrinho } from "./paginas/cliente/PaginaCarrinho";
+import { PaginaCheckout } from "./paginas/cliente/PaginaCheckout";
 import { PaginaMinhaConta } from "./paginas/cliente/PaginaMinhaConta";
 import { SecaoDados } from "./paginas/cliente/SecaoDados";
 import { SecaoEnderecos } from "./paginas/cliente/SecaoEnderecos";
@@ -34,6 +38,15 @@ export function App() {
         <Route index element={<PaginaInicial />} />
         <Route path="catalogo" element={<PaginaCatalogo />} />
         <Route path="produto/:slug" element={<PaginaProduto />} />
+        <Route path="carrinho" element={<PaginaCarrinho />} />
+        <Route
+          path="checkout"
+          element={
+            <RotaProtegida perfil="CLIENTE">
+              <PaginaCheckout />
+            </RotaProtegida>
+          }
+        />
 
         <Route path="entrar" element={<PaginaEntrar />} />
         <Route path="cadastro" element={<PaginaCadastro />} />
@@ -71,6 +84,8 @@ export function App() {
           <Route path="categorias" element={<PaginaCategorias />} />
           <Route path="marcas" element={<PaginaMarcas />} />
           <Route path="estoque" element={<PaginaEstoque />} />
+          <Route path="cupons" element={<PaginaCupons />} />
+          <Route path="configuracoes" element={<PaginaConfiguracoes />} />
           <Route path="clientes" element={<PaginaClientes />} />
           <Route path="clientes/:id" element={<PaginaClienteDetalhe />} />
           <Route path="auditoria" element={<PaginaAuditoria />} />

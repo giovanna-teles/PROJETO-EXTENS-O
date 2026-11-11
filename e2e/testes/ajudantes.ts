@@ -1,5 +1,6 @@
+import AxeBuilder from "@axe-core/playwright";
 import type { APIRequestContext, Page } from "@playwright/test";
-import { expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { createHmac, randomInt, randomUUID } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -157,6 +158,34 @@ export async function entrarComoCliente(
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Senha").fill(senha);
   await page.getByRole("button", { name: "Entrar" }).click();
+}
+
+/**
+ * Verificação WCAG 2.1 AA com axe.
+ * `pularNoFirefox`: nas páginas longas, o Firefox de teste DESTA máquina trava com o erro
+ * gráfico "RenderCompositorSWGL failed mapping default framebuffer" (limitação do ambiente,
+ * não do site). Nesses casos o axe roda nos demais navegadores e o motivo fica no relatório.
+ */
+export async function semViolacoesWcag(
+  page: Page,
+  { pularNoFirefox = false } = {},
+) {
+  if (pularNoFirefox && test.info().project.name === "firefox") {
+    test.info().annotations.push({
+      type: "limitação do ambiente",
+      description:
+        "axe pulado no Firefox: falha gráfica RenderCompositorSWGL nesta máquina",
+    });
+    return;
+  }
+  await page.waitForLoadState("networkidle");
+  const resultado = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  expect(
+    resultado.violations,
+    JSON.stringify(resultado.violations, null, 2),
+  ).toEqual([]);
 }
 
 /** No celular os links do cabeçalho ficam dentro do menu recolhível. */

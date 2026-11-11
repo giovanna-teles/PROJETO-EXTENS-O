@@ -48,6 +48,7 @@ export interface ProdutoDetalhe extends ProdutoResumo {
   peso_gramas: number;
   promocao_fim_em: string | null;
   imagens: ImagemPublica[];
+  faixas_desconto: { quantidade_minima: number; percentual_desconto: number }[];
 }
 
 export interface CategoriaVitrine {

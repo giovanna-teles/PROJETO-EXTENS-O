@@ -30,7 +30,7 @@ Tudo é cadastrado e aplicado pelo admin [PO]. Mecanismos disponíveis [PROP]:
 | RN-DES-02 | **Cupom**: código único, tipo (percentual ou valor fixo), validade, valor mínimo do pedido, limite total de usos, limite de usos por cliente, e se é aplicável a todo o catálogo ou a categorias/produtos específicos. |
 | RN-DES-03 | **Desconto por quantidade** (faixas por produto, ex.: 10+ unidades = 5%). |
 | RN-DES-04 | **Desconto por forma de pagamento** (ex.: Pix = X%), configurável. |
-| RN-DES-05 | **Frete grátis** acima de um valor configurável (liga/desliga). |
+| RN-DES-05 | **Frete grátis** acima de um valor configurável (liga/desliga), comparado com o valor dos produtos **após** os descontos. Quando atingido, a opção de entrega **mais barata** sai de graça e as demais mantêm o preço. [PROP — validar] |
 | RN-DES-06 | Ordem de cálculo: preço vigente (promo ou normal) → desconto por quantidade → cupom → desconto da forma de pagamento → frete. Só **1 cupom por pedido**. O preço final de um item nunca fica abaixo de R$ 0,01. |
 | RN-DES-07 | Um alerta é exibido ao admin quando um desconto faz o preço ficar abaixo do custo (margem negativa). O sistema não bloqueia. |
 
@@ -42,7 +42,7 @@ Tudo é cadastrado e aplicado pelo admin [PO]. Mecanismos disponíveis [PROP]:
 | RN-EST-03 | Tipos de movimentação: `ENTRADA` (compra), `RESERVA` (pedido criado), `LIBERACAO_RESERVA` (pedido cancelado/expirado), `SAIDA` (pagamento confirmado → baixa definitiva), `DEVOLUCAO` (retorno ao estoque), `AJUSTE_POSITIVO`/`AJUSTE_NEGATIVO` (inventário, com motivo obrigatório), `PERDA` (avaria). | [PROP] |
 | RN-EST-04 | A reserva acontece **ao criar o pedido**. O estoque fica preso enquanto o pedido aguarda pagamento. | [PROP] |
 | RN-EST-05 | Pedido não pago dentro do prazo **expira**: é cancelado automaticamente e libera a reserva. Prazos padrão configuráveis: Pix 30 min, cartão 30 min, boleto 3 dias úteis. | [PROP] |
-| RN-EST-06 | O carrinho **não reserva** estoque. A disponibilidade é revalidada ao finalizar, numa transação atômica, para que dois clientes não comprem a última unidade. | [PROP] |
+| RN-EST-06 | O carrinho **não reserva** estoque (o do visitante fica no navegador e é unido ao da conta no login). A disponibilidade é revalidada ao finalizar, numa transação atômica, para que dois clientes não comprem a última unidade. | [PROP] |
 | RN-EST-07 | Estoque mínimo por produto: ao ficar abaixo dele, o admin recebe um alerta no dashboard e um e-mail (EM-11). | [PROP] |
 | RN-EST-08 | Produto devolvido com defeito entra como `PERDA` (ou fica em quarentena), não volta ao estoque vendável. | [PROP] |
 

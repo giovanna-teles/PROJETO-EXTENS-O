@@ -21,6 +21,8 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: ["./src/testes/configuracao.ts"],
+    // Testes que digitam em formulários longos (ex.: cadastro de produto) passam de 5 s.
+    testTimeout: 15_000,
     css: false,
   },
 });

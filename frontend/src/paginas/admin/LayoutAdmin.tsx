@@ -6,8 +6,10 @@ const ITENS = [
   { para: "/admin/estoque", rotulo: "Estoque", fim: false },
   { para: "/admin/categorias", rotulo: "Categorias", fim: false },
   { para: "/admin/marcas", rotulo: "Marcas", fim: false },
+  { para: "/admin/cupons", rotulo: "Cupons", fim: false },
   { para: "/admin/clientes", rotulo: "Clientes", fim: false },
   { para: "/admin/auditoria", rotulo: "Auditoria", fim: false },
+  { para: "/admin/configuracoes", rotulo: "Configurações", fim: false },
 ] as const;
 
 /** Estrutura da área administrativa: menu lateral (vira barra no celular) + conteúdo. */

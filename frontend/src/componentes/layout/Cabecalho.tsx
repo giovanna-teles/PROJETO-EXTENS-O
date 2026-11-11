@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router";
 
+import { useCarrinho } from "../../contexto/CarrinhoContexto";
 import { useSessao } from "../../contexto/SessaoContexto";
 import { BotaoOuvirPagina } from "../acessibilidade/BotaoOuvirPagina";
 import { Logo } from "./Logo";
@@ -23,6 +24,7 @@ function classeLink({ isActive }: { isActive: boolean }) {
 export function Cabecalho() {
   const [menuAberto, setMenuAberto] = useState(false);
   const { usuario, sair } = useSessao();
+  const { quantidadeItens } = useCarrinho();
   const navegar = useNavigate();
   const fecharMenu = () => setMenuAberto(false);
 
@@ -71,6 +73,28 @@ export function Cabecalho() {
             ))}
             <li>
               <BotaoOuvirPagina />
+            </li>
+            <li>
+              <NavLink to="/carrinho" className={classeLink} onClick={fecharMenu}>
+                <span className="flex items-center gap-2">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none">
+                    <path
+                      d="M3 4h2l2.4 11.2a1 1 0 001 .8h9.2a1 1 0 001-.8L20 8H6.2M9 20a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  Carrinho
+                  {quantidadeItens > 0 && (
+                    <span className="rounded-full bg-secundaria-400 px-2 text-sm font-bold text-slate-900">
+                      {quantidadeItens}
+                      <span className="sr-only"> {quantidadeItens === 1 ? "item" : "itens"}</span>
+                    </span>
+                  )}
+                </span>
+              </NavLink>
             </li>
             {usuario ? (
               <>

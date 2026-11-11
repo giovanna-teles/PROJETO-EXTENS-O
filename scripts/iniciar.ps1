@@ -39,6 +39,6 @@ else {
     if (-not $env:URL_PUBLICA) { $env:URL_PUBLICA = "http://localhost:$Porta" }
     Write-Host "Loja: http://localhost:$Porta  (Ctrl+C para encerrar)" -ForegroundColor Green
     Invocar-Comando 'backend' 'Servidor' {
-        python -m uv run uvicorn app.main:app --host 0.0.0.0 --port $Porta --workers 4 --no-server-header
+        python -m uv run uvicorn app.main:app --host 0.0.0.0 --port $Porta --workers 4 --no-server-header --timeout-keep-alive 75
     }
 }
