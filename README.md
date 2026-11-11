@@ -2,7 +2,7 @@
 
 Sistema de vendas online de correias para maquinário, com gestão de estoque, pedidos, envios, NF-e e financeiro.
 
-> **Status:** Etapa 7 (e-mails) concluída. Próxima: Etapa 8, financeiro.
+> **Status:** Etapa 8 (financeiro) concluída. Próxima: Etapa 9, relatórios e dashboard.
 
 ## Pré-requisitos (já instalados neste computador)
 | Ferramenta | Versão |
@@ -66,6 +66,18 @@ Preencha antes **Admin → Configurações → Dados da empresa**. Esses dados i
 A lista **Admin → Pós-venda** mostra os estornos a fazer e as devoluções. O painel avisa quando há pendências.
 
 > **Desenvolvimento:** `PROVEDOR_NFE=simulado` e `ETIQUETAS_SIMULADAS=true` no `.env` geram NF-e e etiquetas **sem valor fiscal**, bloqueadas em produção. O provedor real de NF-e entra com a pendência P-07.
+
+### 2.4 Financeiro
+Em **Admin → Financeiro**:
+
+| Aba | Para que serve |
+|---|---|
+| Contas a pagar e receber | Lançamentos manuais (com opção de repetir todo mês, mantendo 3 meses à frente), pagamento com juros/multa/desconto e cancelamento com motivo (nada é apagado). |
+| Fluxo de caixa | Realizado (data do pagamento) e previsto (vencimento), com saldo acumulado e contas atrasadas à parte. |
+| DRE | Mês a mês, pelo regime de competência: receita, deduções, CMV, despesas, resultado e margem bruta. |
+| Cadastros e configurações | Plano de contas, fornecedores, alíquota estimada de impostos e o resumo diário de contas a pagar por e-mail. |
+
+O sistema lança sozinho a receita das vendas pagas (produtos e frete), a taxa do meio de pagamento, o custo das etiquetas e os estornos. A entrada de estoque com custo atualiza o **custo médio** do produto e pode gerar a **conta a pagar** ao fornecedor.
 
 ### 3. Rodar o sistema
 ```powershell

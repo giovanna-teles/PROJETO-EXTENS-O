@@ -154,6 +154,52 @@ async def salvar_configuracoes_empresa(
     return dados
 
 
+CHAVE_FINANCEIRO = "financeiro"
+
+
+class ConfiguracoesFinanceiro(EsquemaEntrada):
+    """Etapa 8. Alíquota ESTIMADA de impostos sobre a receita bruta, só para a DRE gerencial
+    (decisão da PO); a guia real é lançada à mão. Em pontos-base: 600 = 6,00%. Começa em 0
+    (sem estimativa) — o valor deve vir do contador."""
+
+    aliquota_imposto_estimada_bp: Annotated[int, Field(ge=0, le=5000)] = 0
+    # EM-13: resumo diário das contas a pagar vencidas e que vencem nos próximos N dias (P-21).
+    dias_alerta_contas: Annotated[int, Field(ge=1, le=30)] = 7
+    resumo_diario_ativo: bool = True
+
+
+async def obter_configuracoes_financeiro(db: AsyncSession) -> ConfiguracoesFinanceiro:
+    if (em_cache := _cache.obter(CHAVE_FINANCEIRO)) is not None:
+        return em_cache  # type: ignore[no-any-return]
+    registro = await db.get(Configuracao, CHAVE_FINANCEIRO)
+    config = (
+        ConfiguracoesFinanceiro.model_validate(registro.valor)
+        if registro
+        else ConfiguracoesFinanceiro()
+    )
+    _cache.guardar(CHAVE_FINANCEIRO, config)
+    return config
+
+
+async def salvar_configuracoes_financeiro(
+    db: AsyncSession, dados: ConfiguracoesFinanceiro, admin_id: int, ctx: ContextoRequisicao
+) -> ConfiguracoesFinanceiro:
+    registro = await db.get(Configuracao, CHAVE_FINANCEIRO)
+    antes = registro.valor if registro else None
+    if registro is None:
+        db.add(Configuracao(chave=CHAVE_FINANCEIRO, valor=dados.model_dump()))
+    else:
+        registro.valor = dados.model_dump()
+    await auditoria.registrar(
+        db, acao="CONFIGURACOES_FINANCEIRO_ALTERADAS", usuario_id=admin_id,
+        entidade="configuracoes", entidade_id=CHAVE_FINANCEIRO, antes=antes,
+        depois=dados.model_dump(), ip=ctx.ip,
+    )  # fmt: skip
+    await db.commit()
+    _cache.limpar()
+    return dados
+
+
 async def obter_configuracoes_loja(db: AsyncSession) -> ConfiguracoesLoja:
     if (em_cache := _cache.obter(CHAVE_LOJA)) is not None:
         return em_cache  # type: ignore[no-any-return]

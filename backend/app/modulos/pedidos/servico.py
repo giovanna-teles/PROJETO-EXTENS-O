@@ -29,6 +29,7 @@ from app.modulos.configuracoes.servico import obter_configuracoes_pagamento
 from app.modulos.descontos.modelos import Cupom, UsoCupom
 from app.modulos.estoque.modelos import TipoMovimentacao
 from app.modulos.estoque.servico import movimentar
+from app.modulos.financeiro import servico as financeiro
 from app.modulos.notificacoes import eventos
 from app.modulos.pedidos.estados import validar_transicao
 from app.modulos.pedidos.modelos import (
@@ -394,6 +395,7 @@ async def _confirmar_pagamento(
         db, pedido, StatusPedido.PAGO, usuario_id, observacao or "Pagamento confirmado."
     )
     await eventos.pagamento_aprovado(db, pedido)  # EM-04/EM-10
+    await financeiro.registrar_venda(db, pedido)  # RN-FIN-02/03
     await auditoria.registrar(
         db, acao="PAGAMENTO_CONFIRMADO", usuario_id=usuario_id, entidade="pedidos",
         entidade_id=pedido.id,

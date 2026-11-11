@@ -10,6 +10,7 @@ import { Carregando } from "../../componentes/ui/Carregando";
 import { useCarregar } from "../../hooks/useCarregar";
 import { useTituloPagina } from "../../hooks/useTituloPagina";
 import { adminCatalogo } from "../../servicos/catalogo";
+import { financeiroApi, hojeIso } from "../../servicos/financeiro";
 import { NOMES_MOVIMENTACAO } from "../../servicos/tiposCatalogo";
 import type { ProdutoAdmin, ProdutoEntrada, TipoMovimentacao } from "../../servicos/tiposCatalogo";
 import { reaisParaCentavos } from "../../utilitarios/dinheiro";
@@ -167,12 +168,19 @@ function EstoqueProduto({
   const [mensagem, setMensagem] = useState<Mensagem>(null);
   const [tipo, setTipo] = useState<TipoMovimentacao>("ENTRADA");
   const [enviando, setEnviando] = useState(false);
+  const [gerarConta, setGerarConta] = useState(false);
+  const fornecedores = useCarregar((s) => financeiroApi.fornecedores(s), []);
 
   const registrar = async (evento: FormEvent<HTMLFormElement>) => {
     evento.preventDefault();
     const formulario = evento.currentTarget;
     const f = new FormData(formulario);
     const custo = String(f.get("custo") ?? "").trim();
+    const contaPagar = tipo === "ENTRADA" && gerarConta;
+    if (contaPagar && !custo) {
+      setMensagem({ tipo: "erro", texto: "Informe o custo unitário para gerar a conta a pagar." });
+      return;
+    }
     setEnviando(true);
     setMensagem(null);
     try {
@@ -183,12 +191,16 @@ function EstoqueProduto({
         motivo: String(f.get("motivo") ?? "").trim() || null,
         custo_unitario_centavos: custo ? reaisParaCentavos(custo) : null,
         documento_referencia: String(f.get("documento") ?? "").trim() || null,
+        gerar_conta_pagar: contaPagar,
+        fornecedor_id: contaPagar && f.get("fornecedor") ? Number(f.get("fornecedor")) : null,
+        vencimento_em: contaPagar ? String(f.get("vencimento") ?? "") || null : null,
       });
       setMensagem({
         tipo: "sucesso",
         texto: `${NOMES_MOVIMENTACAO[mov.tipo]} registrada. Estoque físico: ${mov.fisico_depois}.`,
       });
       formulario.reset();
+      setGerarConta(false);
       aoMovimentar();
     } catch (falha) {
       setMensagem({ tipo: "erro", texto: mensagemErro(falha) });
@@ -243,6 +255,41 @@ function EstoqueProduto({
           <>
             <Campo rotulo="Custo unitário (R$)" name="custo" inputMode="decimal" />
             <Campo rotulo="Documento (NF)" name="documento" maxLength={60} />
+            <div className="sm:col-span-2 lg:col-span-5">
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={gerarConta}
+                  onChange={(e) => setGerarConta(e.target.checked)}
+                />
+                Gerar conta a pagar ao fornecedor (quantidade × custo)
+              </label>
+              <p className="text-sm text-slate-600">
+                O preço de custo do produto é atualizado pelo custo médio ponderado.
+              </p>
+            </div>
+            {gerarConta && (
+              <>
+                <CampoSelecao
+                  rotulo="Fornecedor"
+                  name="fornecedor"
+                  opcoes={[
+                    { valor: "", texto: "Não informado" },
+                    ...(fornecedores.dados ?? [])
+                      .filter((x) => x.eh_ativo)
+                      .map((x) => ({ valor: String(x.id), texto: x.razao_social })),
+                  ]}
+                />
+                <Campo
+                  rotulo="Vencimento"
+                  name="vencimento"
+                  type="date"
+                  required
+                  obrigatorio
+                  defaultValue={hojeIso(30)}
+                />
+              </>
+            )}
           </>
         ) : (
           <Campo

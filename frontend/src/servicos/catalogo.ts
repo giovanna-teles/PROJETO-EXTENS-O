@@ -100,6 +100,9 @@ export const adminCatalogo = {
     motivo: string | null;
     custo_unitario_centavos: number | null;
     documento_referencia: string | null;
+    gerar_conta_pagar?: boolean;
+    fornecedor_id?: number | null;
+    vencimento_em?: string | null;
   }) => api.post<Movimentacao>("/admin/estoque/movimentacoes", dados),
   alertasEstoque: (signal?: AbortSignal) =>
     api.get<ProdutoAdminResumo[]>("/admin/estoque/alertas", signal),

@@ -127,6 +127,10 @@ Baseado no **CDC (Lei 8.078/1990)** e no **Decreto 7.962/2013 (comércio eletrô
 | RN-FIN-06 | Regime: o **fluxo de caixa** usa a data do pagamento (caixa); a **DRE** usa a data da venda (competência). | [PROP] |
 | RN-FIN-07 | Margem = (preço de venda líquido − custo) ÷ preço de venda líquido. | [PROP] |
 | RN-FIN-08 | Lançamento financeiro não é excluído: é **estornado/cancelado** com motivo, para manter a trilha de auditoria. | [PROP] |
+| RN-FIN-09 | Entrada de estoque com custo atualiza o preço de custo pelo **custo médio ponderado** (estoque × custo atual + entrada × custo) ÷ total. | [PO] P-12 |
+| RN-FIN-10 | Impostos na DRE: com **alíquota estimada** configurada, a DRE usa a estimativa sobre a receita bruta; as guias reais (DAS) são lançadas à mão e aparecem no caixa. Com alíquota 0, a DRE usa as guias lançadas. | [PO] |
+| RN-FIN-11 | A entrada de estoque pode gerar a conta a pagar ao fornecedor (quantidade × custo). Compra de mercadorias fica **fora da DRE**: o custo entra como CMV quando o produto é vendido. | [PO] |
+| RN-FIN-12 | Recorrência mensal mantém sempre **3 ocorrências futuras**; ao encerrar, as futuras em aberto são canceladas. | [PO] |
 
 ## 11. Administração
 | ID | Regra | Origem |

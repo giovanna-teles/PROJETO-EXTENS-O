@@ -16,6 +16,7 @@ from app.integracoes.envio import (
 from app.modulos.auditoria import servico as auditoria
 from app.modulos.catalogo.modelos import Produto
 from app.modulos.configuracoes.servico import ConfiguracoesEmpresa, obter_configuracoes_empresa
+from app.modulos.financeiro import servico as financeiro
 from app.modulos.notificacoes import eventos
 from app.modulos.pedidos.estados import validar_transicao
 from app.modulos.pedidos.modelos import Pedido, StatusPedido
@@ -131,6 +132,7 @@ async def gerar_etiqueta(
         )
     )  # fmt: skip
     anotar(db, pedido, admin.id, "Etiqueta de envio gerada.")
+    await financeiro.registrar_frete_pago(db, pedido, etiqueta.custo_centavos)  # RN-FIN-03
     await auditoria.registrar(
         db, acao="ETIQUETA_GERADA", usuario_id=admin.id, entidade="pedidos",
         entidade_id=pedido.id, depois={"provedor": etiqueta.provedor,
@@ -173,6 +175,7 @@ async def informar_rastreio(
     envio.url_rastreio = dados.url_rastreio
     envio.custo_real_centavos = dados.custo_real_centavos
     anotar(db, pedido, admin.id, f"Código de rastreio informado: {envio.codigo_rastreio}.")
+    await financeiro.registrar_frete_pago(db, pedido, dados.custo_real_centavos)  # RN-FIN-03
     await auditoria.registrar(
         db, acao="RASTREIO_INFORMADO", usuario_id=admin.id, entidade="pedidos",
         entidade_id=pedido.id, depois={"codigo": envio.codigo_rastreio}, ip=ctx.ip,

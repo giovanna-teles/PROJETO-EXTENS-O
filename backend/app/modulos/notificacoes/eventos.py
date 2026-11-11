@@ -6,7 +6,7 @@ financeiro (Etapa 8).
 """
 
 from collections.abc import Sequence
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any, Protocol
 
 from sqlalchemy import select
@@ -369,5 +369,42 @@ async def estoque_abaixo_do_minimo(
             ],
             botao_texto="Ver estoque",
             botao_link=_link("/admin/estoque"),
+        ),
+    )  # fmt: skip
+
+
+# ------------------------------------------------------------------------------- financeiro
+
+
+async def contas_a_pagar_vencendo(
+    db: AsyncSession, contas: Sequence[Any], hoje: date, dias: int
+) -> None:
+    """EM-13: resumo diário das contas a pagar vencidas e que vencem nos próximos dias."""
+    if not contas:
+        return
+    vencidas = [c for c in contas if c.vencimento_em < hoje]
+    total = sum(c.valor_centavos for c in contas)
+    linhas = [
+        (
+            f"{c.vencimento_em:%d/%m}{' (VENCIDA)' if c.vencimento_em < hoje else ''} — "
+            f"{c.descricao}",
+            reais(c.valor_centavos),
+        )
+        for c in contas
+    ]
+    await _enfileirar(
+        db, "EM-13", await email_admin(db),
+        f"Contas a pagar: {len(contas)} conta(s), {reais(total)}"
+        + (f" — {len(vencidas)} vencida(s)" if vencidas else ""),
+        ConteudoEmail(
+            titulo="Contas a pagar vencendo",
+            preheader=f"{len(contas)} conta(s) somando {reais(total)}",
+            paragrafos=[
+                "Contas a pagar vencidas ou com vencimento até "
+                f"{hoje + timedelta(days=dias):%d/%m/%Y}.",
+            ],
+            linhas_tabela=[*linhas, ("Total", reais(total))],
+            botao_texto="Abrir o financeiro",
+            botao_link=_link("/admin/financeiro?tipo=PAGAR"),
         ),
     )  # fmt: skip

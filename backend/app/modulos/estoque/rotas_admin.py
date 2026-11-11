@@ -1,6 +1,6 @@
 """Rotas de estoque do administrador (RF-ADM-06): /api/v1/admin/estoque/..."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, status
@@ -19,6 +19,7 @@ from app.modulos.catalogo.modelos import Produto
 from app.modulos.estoque import servico
 from app.modulos.estoque.modelos import MovimentacaoEstoque, TipoMovimentacao
 from app.nucleo.banco import BancoDados
+from app.nucleo.erros import DadosInvalidosErro
 from app.nucleo.requisicao import Contexto
 
 roteador = APIRouter(prefix="/admin/estoque", tags=["Admin — Estoque"])
@@ -31,6 +32,10 @@ class NovaMovimentacao(EsquemaEntrada):
     motivo: Annotated[str, Field(max_length=255)] | None = None
     custo_unitario_centavos: Annotated[int, Field(ge=0, le=100_000_000)] | None = None
     documento_referencia: Annotated[str, Field(max_length=60)] | None = None
+    # Etapa 8 (decisão da PO): a entrada pode gerar a conta a pagar ao fornecedor.
+    gerar_conta_pagar: bool = False
+    fornecedor_id: int | None = None
+    vencimento_em: date | None = None
 
 
 class MovimentacaoSaida(EsquemaSaida):
@@ -57,6 +62,17 @@ class MovimentacaoSaida(EsquemaSaida):
         return cls(**dados, produto_sku=sku, produto_nome=nome)
 
 
+def _conta(dados: NovaMovimentacao) -> servico.ContaDaCompra | None:
+    if not dados.gerar_conta_pagar:
+        return None
+    if dados.vencimento_em is None:
+        raise DadosInvalidosErro(
+            "Informe o vencimento da conta a pagar.",
+            detalhes=[{"campo": "vencimento_em", "mensagem": "Obrigatório."}],
+        )
+    return servico.ContaDaCompra(dados.fornecedor_id, dados.vencimento_em)
+
+
 @roteador.post(
     "/movimentacoes",
     status_code=status.HTTP_201_CREATED,
@@ -69,6 +85,7 @@ async def registrar(
         db, produto_id=dados.produto_id, tipo=dados.tipo, quantidade=dados.quantidade,
         motivo=dados.motivo, custo_unitario_centavos=dados.custo_unitario_centavos,
         documento_referencia=dados.documento_referencia, usuario_id=admin.usuario.id, ctx=ctx,
+        conta_pagar=_conta(dados),
     )  # fmt: skip
     produto = await db.get(Produto, dados.produto_id)
     assert produto is not None  # noqa: S101 — a movimentação acabou de validar o produto

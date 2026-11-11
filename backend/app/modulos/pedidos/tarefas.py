@@ -10,6 +10,7 @@ import asyncio
 import contextlib
 from collections.abc import AsyncIterator
 
+from app.modulos.financeiro import tarefas as tarefas_financeiro
 from app.modulos.notificacoes.fila import processar_fila
 from app.modulos.pedidos.servico import expirar_pedidos
 from app.modulos.posvenda.envios import atualizar_rastreios_pendentes
@@ -24,6 +25,7 @@ async def executar_uma_vez() -> int:
     async with obter_fabrica_sessoes()() as db:
         expirados = await expirar_pedidos(db)
         await atualizar_rastreios_pendentes(db)
+        await tarefas_financeiro.executar(db)  # Etapa 8
     await processar_fila()  # e-mails pendentes e novas tentativas (Etapa 7)
     return expirados
 

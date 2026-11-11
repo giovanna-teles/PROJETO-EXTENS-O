@@ -22,6 +22,7 @@ from app.integracoes.pagamento import obter_gateway
 from app.modulos.auditoria import servico as auditoria
 from app.modulos.estoque.modelos import TipoMovimentacao
 from app.modulos.estoque.servico import movimentar
+from app.modulos.financeiro import servico as financeiro
 from app.modulos.notificacoes import eventos
 from app.modulos.pedidos.estados import validar_transicao
 from app.modulos.pedidos.modelos import Pagamento, Pedido, StatusPagamento, StatusPedido
@@ -129,9 +130,11 @@ async def cancelar_pedido(
         chave_pix_cifrada=cifrar(chave_pix) if chave_pix else None,
     )  # fmt: skip
     db.add(estorno)
+    await db.flush()  # id do estorno para o lançamento financeiro
     pagamento = pagamento_atual(pedido)
     if gateway:
         await _estornar_no_gateway(estorno, pagamento)
+        await financeiro.registrar_estorno(db, pedido, estorno.id, estorno.valor_centavos)
         if pagamento:
             pagamento.status = StatusPagamento.ESTORNADO
         situacao = "devolvido pelo gateway de pagamento."
@@ -236,6 +239,7 @@ async def concluir_estorno(
     estorno.concluido_por_id = admin.id
     anotar(db, pedido, admin.id, f"Estorno de {_reais(estorno.valor_centavos)} realizado.")
     await eventos.estorno_realizado(db, pedido, estorno.valor_centavos)  # EM-07
+    await financeiro.registrar_estorno(db, pedido, estorno.id, estorno.valor_centavos)  # RN-FIN-04
 
     if estorno.devolucao_id is not None:
         devolucao = next(d for d in pedido.devolucoes if d.id == estorno.devolucao_id)

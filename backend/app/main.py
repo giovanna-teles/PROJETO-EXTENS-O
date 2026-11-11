@@ -21,6 +21,7 @@ from app.modulos.cep.rotas import roteador as roteador_cep
 from app.modulos.configuracoes.rotas import roteador as roteador_configuracoes
 from app.modulos.descontos.rotas_admin import roteador as roteador_admin_descontos
 from app.modulos.estoque.rotas_admin import roteador as roteador_admin_estoque
+from app.modulos.financeiro.rotas import roteador as roteador_financeiro
 from app.modulos.notificacoes.middleware import DespacharEmailsMiddleware
 from app.modulos.notificacoes.rotas import roteador as roteador_emails
 from app.modulos.pedidos.rotas import roteador as roteador_pedidos
@@ -99,6 +100,7 @@ def criar_app(config: Configuracoes | None = None) -> FastAPI:
         roteador_pedidos,
         roteador_posvenda,
         roteador_emails,
+        roteador_financeiro,
         roteador_auditoria,
     ):
         api_v1.include_router(roteador)

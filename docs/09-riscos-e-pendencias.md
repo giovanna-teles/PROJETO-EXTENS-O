@@ -31,12 +31,14 @@
 | P-09 | Dados da empresa e CEP de origem — **telas prontas em Admin → Configurações**; falta a empresa preencher | Etapa 11 |
 | P-10 | Encarregado de dados (DPO) para a Política de Privacidade | Etapa 11 |
 | P-11 | Logo | — |
-| P-12 | Custo da entrada de estoque deve atualizar o "preço de custo" do produto? (último custo ou média?) | Etapa 8 |
+| P-12 | ~~Custo da entrada de estoque atualiza o preço de custo?~~ **Decidido (11/11/2026): custo médio ponderado** | — |
 | P-13 | Frete grátis: confirmar que a opção mais barata é a gratuita (RN-DES-05) | Etapa 11 |
 | P-14 | Desconto do Pix: hoje incide só sobre os produtos (não sobre o frete) e vale para Pix pela chave e Pix automático — confirmar | Etapa 11 |
 | P-15 | ~~Cancelamento de pedido JÁ PAGO e devoluções~~ **Decidido e entregue na Etapa 6**: o cliente informa a chave Pix e o admin faz o Pix e anexa o comprovante; devolução parcial por item; frete de retorno por instruções do admin | — |
 | P-16 | Valor sugerido do estorno na devolução: parte paga pelos itens (com cupom e desconto do Pix); o frete de ida só entra quando a devolução completa o pedido inteiro. O admin pode ajustar ao aprovar. Confirmar | Etapa 11 |
 | P-17 | Troca de produto com defeito (CDC art. 18): hoje o sistema registra a devolução e o estorno; a **troca** (novo envio sem nova cobrança) é combinada fora do sistema. Precisa de fluxo próprio? | Etapa 11 |
 | P-19 | Avisos ao administrador (EM-09 a EM-12) vão para o e-mail do **único administrador** (RN-ADM-01). Precisa de outro endereço (ex.: e-mail da loja)? | Etapa 11 |
-| P-20 | EM-13 (contas a pagar vencendo) depende do financeiro: entra na Etapa 8 | Etapa 8 |
+| P-20 | ~~EM-13~~ **Entregue na Etapa 8**: resumo diário às 7 h (pode ser desligado) | — |
+| P-21 | Resumo diário de contas a pagar: vencidas + as que vencem nos próximos **7 dias** (ajustável de 1 a 30 em Financeiro → Cadastros). Confirmar o padrão | Etapa 11 |
+| P-22 | Alíquota estimada de impostos para a DRE gerencial: começa em 0%; informar o valor com o contador (Simples Nacional: alíquota efetiva do anexo da empresa) | Etapa 11 |
 | P-18 | Prazo de cancelamento da NF-e: usado o padrão de 24 h (RN-NFE-03). Confirmar com o contador o prazo da SEFAZ da UF da empresa | Etapa 11 |

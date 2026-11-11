@@ -11,6 +11,7 @@ from app.modulos.catalogo.modelos import Categoria, ImagemProduto, Marca, Produt
 from app.modulos.configuracoes.modelos import Configuracao
 from app.modulos.descontos.modelos import Cupom, FaixaDescontoQuantidade, UsoCupom
 from app.modulos.estoque.modelos import MovimentacaoEstoque
+from app.modulos.financeiro.modelos import CategoriaFinanceira, Fornecedor, Lancamento
 from app.modulos.frete.modelos import FaixaFrete
 from app.modulos.notificacoes.modelos import EmailSaida
 from app.modulos.pedidos.modelos import (
@@ -29,6 +30,7 @@ __all__ = [
     "Base",
     "Carrinho",
     "Categoria",
+    "CategoriaFinanceira",
     "Configuracao",
     "Consentimento",
     "Cupom",
@@ -40,11 +42,13 @@ __all__ = [
     "EventoWebhook",
     "FaixaDescontoQuantidade",
     "FaixaFrete",
+    "Fornecedor",
     "HistoricoStatusPedido",
     "ImagemProduto",
     "ItemCarrinho",
     "ItemDevolucao",
     "ItemPedido",
+    "Lancamento",
     "LogAuditoria",
     "Marca",
     "MovimentacaoEstoque",

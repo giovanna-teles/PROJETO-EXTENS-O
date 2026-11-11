@@ -14,16 +14,31 @@ import {
 
 /** Etapa 4 — carrinho, cupom, frete e checkout (RF-CLI-08..11). */
 
-/** Abre o primeiro produto com estoque do catálogo e devolve o nome. */
+/**
+ * Abre um produto com folga de estoque e devolve o nome.
+ * Sorteia entre os produtos com 5+ unidades: os navegadores compram em paralelo e sempre o
+ * "primeiro do catálogo" acabaria esgotado (o sistema, corretamente, recusa a venda).
+ */
 async function abrirProdutoComEstoque(page: Page): Promise<string> {
   await page.goto("/catalogo?disponivel=1&ordenar=nome");
-  const primeiro = page.getByRole("article").first();
-  const nome = await primeiro.getByRole("heading").innerText();
-  await primeiro.getByRole("link").click();
+  await expect(page.getByRole("article").first()).toBeVisible();
+  const busca = await page.request.get(
+    "/api/v1/catalogo/produtos?disponivel=1&ordenar=nome&tamanho=50",
+  );
+  const candidatos = (
+    (await busca.json()).itens as {
+      slug: string;
+      nome: string;
+      estoque_disponivel: number;
+    }[]
+  ).filter((p) => p.estoque_disponivel >= 5);
+  expect(candidatos.length).toBeGreaterThan(0);
+  const produto = candidatos[Math.floor(Math.random() * candidatos.length)]!;
+  await page.goto(`/produto/${produto.slug}`);
   await expect(
-    page.getByRole("heading", { name: nome, level: 1 }),
+    page.getByRole("heading", { name: produto.nome, level: 1 }),
   ).toBeVisible();
-  return nome;
+  return produto.nome;
 }
 
 async function cadastrarEnderecoPeloCep(page: Page) {

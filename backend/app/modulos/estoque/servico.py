@@ -9,6 +9,7 @@ Toda alteração de saldo passa por `movimentar`, que:
 """
 
 from dataclasses import dataclass
+from datetime import date
 
 from sqlalchemy import ColumnElement, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -24,6 +25,7 @@ from app.modulos.estoque.modelos import (
     MovimentacaoEstoque,
     TipoMovimentacao,
 )
+from app.modulos.financeiro import servico as financeiro
 from app.modulos.notificacoes import eventos
 from app.nucleo.erros import DadosInvalidosErro, NaoEncontradoErro, RegraNegocioErro
 from app.nucleo.logs import obter_logger
@@ -33,6 +35,14 @@ logger = obter_logger(__name__)
 
 FISICO = Produto.estoque_fisico
 RESERVADO = Produto.estoque_reservado
+
+
+@dataclass(frozen=True)
+class ContaDaCompra:
+    """Conta a pagar opcional gerada pela entrada de estoque (decisão da PO, Etapa 8)."""
+
+    fornecedor_id: int | None
+    vencimento_em: date
 
 
 class EstoqueInsuficienteErro(RegraNegocioErro):
@@ -166,8 +176,21 @@ async def registrar_movimentacao_manual(
     documento_referencia: str | None,
     usuario_id: int,
     ctx: ContextoRequisicao,
+    conta_pagar: ContaDaCompra | None = None,
 ) -> MovimentacaoEstoque:
-    """Movimentação lançada pelo administrador (entrada, ajuste de inventário ou perda)."""
+    """Movimentação lançada pelo administrador (entrada, ajuste de inventário ou perda).
+
+    ENTRADA com custo (decisões da PO, Etapa 8):
+    - atualiza o preço de custo do produto pelo CUSTO MÉDIO PONDERADO (P-12);
+    - opcionalmente gera a conta a pagar ao fornecedor.
+    """
+    if conta_pagar is not None and (
+        tipo != TipoMovimentacao.ENTRADA or not custo_unitario_centavos
+    ):
+        raise DadosInvalidosErro(
+            "Para gerar a conta a pagar, registre uma entrada com o custo unitário.",
+            detalhes=[{"campo": "custo_unitario_centavos", "mensagem": "Informe o custo."}],
+        )
     if tipo not in TIPOS_MANUAIS:
         raise DadosInvalidosErro(
             "Este tipo de movimentação é gerado automaticamente pelos pedidos.",
@@ -190,14 +213,47 @@ async def registrar_movimentacao_manual(
         else None,
         documento_referencia=documento_referencia,
     )
+    depois: dict[str, object] = {
+        "tipo": tipo, "quantidade": quantidade, "fisico": movimentacao.fisico_depois,
+    }  # fmt: skip
+    if tipo == TipoMovimentacao.ENTRADA and custo_unitario_centavos is not None:
+        produto = await db.get(Produto, produto_id)
+        assert produto is not None  # noqa: S101 — a movimentação acabou de validar o produto
+        novo = custo_medio_ponderado(
+            movimentacao.fisico_antes, produto.preco_custo_centavos, quantidade,
+            custo_unitario_centavos,
+        )  # fmt: skip
+        depois |= {"custo_antes": produto.preco_custo_centavos, "custo_depois": novo}
+        produto.preco_custo_centavos = novo
+        if conta_pagar is not None:
+            await financeiro.registrar_compra(
+                db, movimentacao_id=movimentacao.id,
+                descricao=f"Compra de {quantidade} × {produto.sku}"
+                + (f" — {documento_referencia}" if documento_referencia else ""),
+                valor=quantidade * custo_unitario_centavos,
+                fornecedor_id=conta_pagar.fornecedor_id, vencimento=conta_pagar.vencimento_em,
+                usuario_id=usuario_id,
+            )  # fmt: skip
+            depois["conta_a_pagar"] = True
     await auditoria.registrar(
         db, acao="ESTOQUE_MOVIMENTADO", usuario_id=usuario_id, entidade="produtos",
-        entidade_id=produto_id,
-        depois={"tipo": tipo, "quantidade": quantidade, "fisico": movimentacao.fisico_depois},
-        ip=ctx.ip,
+        entidade_id=produto_id, depois=depois, ip=ctx.ip,
     )  # fmt: skip
     await db.commit()
     return movimentacao
+
+
+def custo_medio_ponderado(
+    estoque_antes: int, custo_atual: int, quantidade: int, custo_entrada: int
+) -> int:
+    """P-12: (estoque × custo atual + entrada × custo da entrada) ÷ estoque total.
+
+    Sem estoque anterior (ou saldo negativo por ajuste), vale o custo da entrada.
+    """
+    if estoque_antes <= 0:
+        return custo_entrada
+    total = estoque_antes * custo_atual + quantidade * custo_entrada
+    return round(total / (estoque_antes + quantidade))
 
 
 async def listar_movimentacoes(
