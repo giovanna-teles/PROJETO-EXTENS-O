@@ -43,4 +43,5 @@
 | P-22 | Alíquota estimada de impostos para a DRE gerencial: começa em 0%; informar o valor com o contador (Simples Nacional: alíquota efetiva do anexo da empresa) | Etapa 11 |
 | P-23 | Relatórios: "venda" = pedido pago no período (sem teste e sem cancelados); curva ABC com cortes de 80% e 95% — **adotado (recomendação aceita pela PO)** | — |
 | P-24 | Importação de produtos: SKU existente atualiza, novo cria; categoria/marca precisam existir; estoque não é importado; tudo ou nada — **adotado (recomendação aceita pela PO)** | — |
+| P-25 | Backup pela tela: só GERAR. A restauração é feita pelo terminal com a loja fechada (`scripts\restaurar_backup.ps1`), para não corromper dados com a loja em uso — **adotado (recomendação aceita pela PO)** | — |
 | P-18 | Prazo de cancelamento da NF-e: usado o padrão de 24 h (RN-NFE-03). Confirmar com o contador o prazo da SEFAZ da UF da empresa | Etapa 11 |

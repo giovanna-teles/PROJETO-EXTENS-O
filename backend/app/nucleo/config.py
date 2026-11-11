@@ -104,6 +104,12 @@ class Configuracoes(BaseSettings):
     melhor_envio_ambiente: Literal["sandbox", "producao"] = "sandbox"
     melhor_envio_user_agent: str = "Elicibelts"
 
+    # ---- Backup (RNF-08, RF-ADM-23): diário e automático, retenção de 30 dias. Recomenda-se
+    # copiar a pasta para outro disco ou nuvem (OneDrive, Google Drive, HD externo).
+    pasta_backups: Path = RAIZ_PROJETO / "dados" / "backups"
+    retencao_backups_dias: int = 30
+    backup_automatico: bool = True
+
     # ---- LGPD: versões vigentes dos documentos aceitos no cadastro
     versao_termos: str = "1.0"
     versao_privacidade: str = "1.0"

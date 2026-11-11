@@ -2,7 +2,7 @@
 
 Sistema de vendas online de correias para maquinário, com gestão de estoque, pedidos, envios, NF-e e financeiro.
 
-> **Status:** Etapa 10 (hardening) concluída — relatório em [docs/relatorios/hardening-etapa-10.md](docs/relatorios/hardening-etapa-10.md). Próxima: Etapa 11, go-live local.
+> **Status:** **v1.0.0 — todas as etapas (0 a 11) concluídas.** Para vender de verdade, siga o checklist de [docs/11-go-live.md](docs/11-go-live.md) (contas e dados da empresa). Manual do dia a dia: [docs/10-manual-do-administrador.md](docs/10-manual-do-administrador.md).
 
 ## Pré-requisitos (já instalados neste computador)
 | Ferramenta | Versão |
@@ -84,6 +84,9 @@ O sistema lança sozinho a receita das vendas pagas (produtos e frete), a taxa d
 - **Admin → Relatórios:** os 15 relatórios (REL-01 a REL-15), com período e opções, na tela ou baixados em **Excel, CSV ou PDF**. "Venda" = pedido pago no período, sem compras de teste e sem cancelados.
 - **Planilha de produtos (mesma tela):** exporte, altere e importe de volta. A prévia mostra os erros linha a linha; com qualquer erro, nada é gravado. O estoque não é importado.
 
+### 2.6 Backup
+Todo dia, na primeira vez que a loja está aberta, o sistema gera um backup em `dados\backups\` (banco, fotos, comprovantes, documentos fiscais e a chave de criptografia) e apaga os com mais de 30 dias. **Admin → Backup** gera um na hora. Para restaurar, feche a loja e rode `.\scripts\restaurar_backup.ps1 -Arquivo <arquivo.zip>`. **Copie a pasta de backups para outro disco ou nuvem.**
+
 ### 3. Rodar o sistema
 ```powershell
 .\scripts\iniciar.ps1                  # desenvolvimento: abre a API e o front-end em duas janelas
@@ -136,7 +139,7 @@ npx playwright show-report relatorio                     # relatório visual
 backend/    API Python (FastAPI), banco (SQLAlchemy + Alembic) e testes (pytest)
 frontend/   Interface React + TypeScript + Tailwind, com testes (Vitest)
 e2e/        Testes de ponta a ponta (Playwright + axe)
-scripts/    instalar.ps1 · iniciar.ps1 · testar_tudo.ps1
+scripts/    instalar.ps1 · iniciar.ps1 · testar_tudo.ps1 · backup.ps1 · restaurar_backup.ps1 · teste_carga.ps1
 docs/       Documentação completa do projeto
 dados/      Banco SQLite (não versionado)
 ```
@@ -160,6 +163,9 @@ Git **local** (sem envio ao GitHub). Cada commit passa automaticamente por: lint
 | [07 — Plano de Testes](docs/07-plano-de-testes.md) | Pirâmide, casos de regra, jornadas E2E, Definition of Done |
 | [08 — Backlog e Cronograma](docs/08-backlog-e-cronograma.md) | Etapas 0–11 e dependências externas |
 | [09 — Riscos e Pendências](docs/09-riscos-e-pendencias.md) | Matriz de riscos e decisões pendentes |
+| [10 — Manual do Administrador](docs/10-manual-do-administrador.md) | Rotina diária, pedidos, NF-e, devoluções, financeiro, relatórios, backup |
+| [11 — Go-live](docs/11-go-live.md) | Checklist para vender de verdade, comandos e procedimento de incidente (LGPD) |
+| [Relatórios técnicos](docs/relatorios/) | Testes de carga (Etapas 4 e 10) e hardening |
 
 ## Stack
 Python 3.12 · FastAPI · SQLAlchemy 2 · SQLite (WAL) · Alembic · React 19 · React Router 7 · TypeScript · Vite · Tailwind CSS 4 · Playwright · pytest · Vitest

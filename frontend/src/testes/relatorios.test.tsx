@@ -135,3 +135,41 @@ describe("Relatórios", () => {
     expect(contarChamadas(api, "/admin/planilhas/produtos")).toBe(3);
   });
 });
+
+describe("Backup", () => {
+  it("lista os backups e gera um novo", async () => {
+    let gerado = false;
+    simularApi({
+      ...ADMIN,
+      "GET /admin/backups": () =>
+        new Response(
+          JSON.stringify({
+            pasta: "C:/loja/dados/backups",
+            retencao_dias: 30,
+            automatico: true,
+            backups: gerado
+              ? [{ nome: "elicibelts-20261111-090000.zip", tamanho_bytes: 2_500_000,
+                   criado_em: "2026-11-11T12:00:00Z" }]
+              : [],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      "POST /admin/backups": () => {
+        gerado = true;
+        return new Response(
+          JSON.stringify({ nome: "elicibelts-20261111-090000.zip", tamanho_bytes: 2_500_000,
+                           criado_em: "2026-11-11T12:00:00Z" }),
+          { status: 201, headers: { "Content-Type": "application/json" } },
+        );
+      },
+    }); // prettier-ignore
+    renderizarApp("/admin/backup");
+    expect(await screen.findByText("Nenhum backup ainda.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Fazer backup agora" }));
+    expect(
+      await screen.findByText(/Backup gerado: elicibelts-20261111-090000.zip/),
+    ).toBeInTheDocument();
+    const tabela = await screen.findByRole("table", { name: "Backups existentes" });
+    expect(within(tabela).getByText("2,4 MB")).toBeInTheDocument();
+  });
+});

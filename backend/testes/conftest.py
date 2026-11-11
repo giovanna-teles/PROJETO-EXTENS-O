@@ -55,6 +55,7 @@ def config_teste(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Co
         "PASTA_IMAGENS": str(tmp_path / "imagens"),
         "PASTA_COMPROVANTES": str(tmp_path / "comprovantes"),
         "PASTA_DOCUMENTOS": str(tmp_path / "documentos"),
+        "PASTA_BACKUPS": str(tmp_path / "backups"),
         "PROVEDOR_NFE": "nenhum",
         "ETIQUETAS_SIMULADAS": "false",
         "MELHOR_ENVIO_TOKEN": "",

@@ -15,6 +15,7 @@ const ITENS = [
   { para: "/admin/emails", rotulo: "E-mails", fim: false },
   { para: "/admin/auditoria", rotulo: "Auditoria", fim: false },
   { para: "/admin/configuracoes", rotulo: "Configurações", fim: false },
+  { para: "/admin/backup", rotulo: "Backup", fim: false },
 ] as const;
 
 /** Estrutura da área administrativa: menu lateral (vira barra no celular) + conteúdo. */

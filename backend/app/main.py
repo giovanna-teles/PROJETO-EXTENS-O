@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from app import __version__
 from app.modulos.auditoria.rotas import roteador as roteador_auditoria
 from app.modulos.autenticacao.rotas import roteador as roteador_autenticacao
+from app.modulos.backup.rotas import roteador as roteador_backup
 from app.modulos.carrinho.rotas import roteador as roteador_carrinho
 from app.modulos.catalogo.rotas import roteador as roteador_catalogo
 from app.modulos.catalogo.rotas_admin import roteador as roteador_admin_catalogo
@@ -103,6 +104,7 @@ def criar_app(config: Configuracoes | None = None) -> FastAPI:
         roteador_emails,
         roteador_financeiro,
         roteador_relatorios,
+        roteador_backup,
         roteador_auditoria,
     ):
         api_v1.include_router(roteador)

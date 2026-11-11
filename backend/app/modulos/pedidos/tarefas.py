@@ -10,11 +10,15 @@ import asyncio
 import contextlib
 from collections.abc import AsyncIterator
 
+import anyio
+
+from app.modulos.backup import servico as backup
 from app.modulos.financeiro import tarefas as tarefas_financeiro
 from app.modulos.notificacoes.fila import processar_fila
 from app.modulos.pedidos.servico import expirar_pedidos
 from app.modulos.posvenda.envios import atualizar_rastreios_pendentes
 from app.nucleo.banco import obter_fabrica_sessoes
+from app.nucleo.config import obter_configuracoes
 from app.nucleo.logs import obter_logger
 
 logger = obter_logger(__name__)
@@ -27,7 +31,19 @@ async def executar_uma_vez() -> int:
         await atualizar_rastreios_pendentes(db)
         await tarefas_financeiro.executar(db)  # Etapa 8
     await processar_fila()  # e-mails pendentes e novas tentativas (Etapa 7)
+    await _backup_diario()  # RNF-08 (Etapa 11)
     return expirados
+
+
+async def _backup_diario() -> None:
+    """Primeiro ciclo de cada dia: backup + limpeza dos com mais de 30 dias."""
+    config = obter_configuracoes()
+    if not config.backup_automatico or not config.eh_sqlite:
+        return
+    if await anyio.to_thread.run_sync(backup.ja_fez_backup_hoje, config):
+        return
+    await anyio.to_thread.run_sync(backup.fazer_backup, config)
+    await anyio.to_thread.run_sync(backup.remover_antigos, config)
 
 
 async def _laco(intervalo_segundos: int) -> None:

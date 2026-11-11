@@ -71,6 +71,7 @@ export default defineConfig({
       INTERVALO_TAREFAS_SEGUNDOS: "30",
       // Pós-venda (Etapa 6): NF-e e etiquetas SIMULADAS (sem valor fiscal; bloqueadas em produção).
       PASTA_DOCUMENTOS: path.join(PASTA_DADOS, "documentos"),
+      PASTA_BACKUPS: path.join(PASTA_DADOS, "backups"),
       PROVEDOR_NFE: "simulado",
       ETIQUETAS_SIMULADAS: "true",
       MELHOR_ENVIO_TOKEN: "",

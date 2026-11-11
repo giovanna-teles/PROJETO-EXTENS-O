@@ -78,6 +78,36 @@ Leva cerca de 12 minutos. Deixe o notebook NA TOMADA e SEM entrar em suspensão
 enquanto roda (a suspensão interrompe os testes no navegador).
 
 
+8) BACKUP
+---------
+O backup é automático (todo dia, na primeira vez que a loja abre) e fica em
+dados\backups\ por 30 dias. Copie essa pasta para outro disco ou para a nuvem.
+
+Fazer um backup agora (também dá pela tela: Admin > Backup):
+powershell -ExecutionPolicy Bypass -File scripts\backup.ps1
+
+Ver os backups:
+powershell -ExecutionPolicy Bypass -File scripts\backup.ps1 -Listar
+
+RESTAURAR (feche a loja antes — feche as janelas abertas pelo passo 3):
+powershell -ExecutionPolicy Bypass -File scripts\restaurar_backup.ps1 -Arquivo dados\backups\NOME-DO-ARQUIVO.zip
+
+O sistema guarda o estado atual num backup de segurança antes de restaurar.
+
+
+9) HTTPS NO COMPUTADOR (opcional)
+---------------------------------
+powershell -ExecutionPolicy Bypass -File scripts\iniciar.ps1 -Modo producao -Https
+
+Acesse https://localhost:8000 . O navegador avisa que a conexão "não é particular"
+porque o certificado é local: clique em "Avançado" > "Continuar".
+
+
+10) COLOCAR NO AR DE VERDADE
+----------------------------
+Siga o checklist do arquivo docs\11-go-live.md e o manual docs\10-manual-do-administrador.md.
+
+
 SE ALGO DER ERRO
 ----------------
 - "python não é reconhecido" ou "npm não é reconhecido": feche e abra o

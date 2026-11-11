@@ -46,13 +46,11 @@ test.describe("Relatórios e dashboard", () => {
     const download = page.waitForEvent("download");
     await page.getByRole("link", { name: "Exportar produtos (CSV)" }).click();
     const conteudo = await readFile(await (await download).path());
-    await page
-      .getByLabel(/Planilha para importar/)
-      .setInputFiles({
-        name: "produtos.csv",
-        mimeType: "text/csv",
-        buffer: conteudo,
-      });
+    await page.getByLabel(/Planilha para importar/).setInputFiles({
+      name: "produtos.csv",
+      mimeType: "text/csv",
+      buffer: conteudo,
+    });
     await page
       .getByRole("button", { name: "Conferir planilha (prévia)" })
       .click();
@@ -62,5 +60,19 @@ test.describe("Relatórios e dashboard", () => {
     await expect(
       page.getByRole("button", { name: /^Gravar \d+ produto/ }),
     ).toBeVisible();
+  });
+
+  test("backup: gera pela tela e lista, sem violações WCAG", async ({
+    page,
+  }) => {
+    await page.goto("/admin/backup");
+    await page.getByRole("button", { name: "Fazer backup agora" }).click();
+    await expect(
+      page.getByText(/Backup gerado: elicibelts-\d{8}-\d{6}\.zip/),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("table", { name: "Backups existentes" }),
+    ).toBeVisible();
+    await semViolacoesWcag(page, { pularNoFirefox: true });
   });
 });

@@ -3,6 +3,7 @@ import { Route, Routes } from "react-router";
 import { LayoutPrincipal } from "./componentes/layout/LayoutPrincipal";
 import { LayoutAdmin } from "./paginas/admin/LayoutAdmin";
 import { PaginaAuditoria } from "./paginas/admin/PaginaAuditoria";
+import { PaginaBackup } from "./paginas/admin/PaginaBackup";
 import { PaginaClienteDetalhe } from "./paginas/admin/PaginaClienteDetalhe";
 import { PaginaCategorias, PaginaMarcas } from "./paginas/admin/PaginaCategorias";
 import { PaginaClientes } from "./paginas/admin/PaginaClientes";
@@ -110,6 +111,7 @@ export function App() {
           <Route path="emails" element={<PaginaEmails />} />
           <Route path="financeiro" element={<PaginaFinanceiro />} />
           <Route path="relatorios" element={<PaginaRelatorios />} />
+          <Route path="backup" element={<PaginaBackup />} />
         </Route>
 
         <Route path="*" element={<PaginaNaoEncontrada />} />
