@@ -97,6 +97,52 @@ describe("Tela de login", () => {
     });
   });
 
+  it("ambiente de teste: botão gera e preenche o código 2FA", async () => {
+    let chamadas = 0;
+    const api = simularApi({
+      "POST /auth/entrar": () => {
+        chamadas += 1;
+        return resposta(
+          200,
+          chamadas === 1
+            ? { requer_2fa: true, usuario: null }
+            : { requer_2fa: false, usuario: ADMIN_LOGADO },
+        );
+      },
+      "GET /auth/gerador-2fa-teste": { disponivel: true },
+      "POST /auth/gerador-2fa-teste": { codigo: "654321", valido_por_segundos: 20 },
+    });
+    renderizarApp("/entrar");
+    await userEvent.type(await screen.findByLabelText(/E-mail/), "admin@elicibelts.com.br");
+    await userEvent.type(screen.getByLabelText(/Senha/), "CorreiaForte2026");
+    await userEvent.click(screen.getByRole("button", { name: "Entrar" }));
+
+    await userEvent.click(await screen.findByRole("button", { name: "Gerar código de teste" }));
+    expect(await screen.findByLabelText(/Código de verificação/)).toHaveValue("654321");
+    expect(screen.getByText(/vale por 20 s/)).toBeInTheDocument();
+    expect(corpoEnviado(api, "/auth/gerador-2fa-teste")).toEqual({
+      email: "admin@elicibelts.com.br",
+      senha: "CorreiaForte2026",
+    });
+    await userEvent.click(screen.getByRole("button", { name: "Verificar e entrar" }));
+    expect(
+      await screen.findByRole("heading", { name: "Painel administrativo" }),
+    ).toBeInTheDocument();
+  });
+
+  it("sem o gerador ligado, o botão de teste não aparece", async () => {
+    simularApi({
+      "POST /auth/entrar": { requer_2fa: true, usuario: null },
+      "GET /auth/gerador-2fa-teste": { disponivel: false },
+    });
+    renderizarApp("/entrar");
+    await userEvent.type(await screen.findByLabelText(/E-mail/), "admin@elicibelts.com.br");
+    await userEvent.type(screen.getByLabelText(/Senha/), "CorreiaForte2026");
+    await userEvent.click(screen.getByRole("button", { name: "Entrar" }));
+    await screen.findByLabelText(/Código de verificação/);
+    expect(screen.queryByRole("button", { name: "Gerar código de teste" })).toBeNull();
+  });
+
   it("volta para a página que o usuário tentava abrir (somente caminhos internos)", async () => {
     simularApi({
       "POST /auth/entrar": { requer_2fa: false, usuario: CLIENTE_LOGADO },

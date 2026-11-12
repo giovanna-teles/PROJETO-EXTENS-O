@@ -39,6 +39,7 @@ from app.nucleo.erros import (
     ConflitoErro,
     DadosInvalidosErro,
     NaoAutenticadoErro,
+    NaoEncontradoErro,
     PermissaoNegadaErro,
     RegraNegocioErro,
 )
@@ -323,6 +324,53 @@ async def _registrar_falha(
             depois={"bloqueado_ate": usuario.bloqueado_ate.isoformat()}, ip=ctx.ip,
         )  # fmt: skip
     await db.commit()
+
+
+ENDERECOS_LOCAIS = frozenset({"127.0.0.1", "::1", "localhost"})
+
+
+def gerador_2fa_teste_disponivel(ctx: ContextoRequisicao) -> bool:
+    """Gerador de código 2FA do ambiente de teste: ligado no .env e pedido feito do localhost."""
+    configuracoes = obter_configuracoes()
+    return (
+        configuracoes.gerador_2fa_teste
+        and not configuracoes.eh_producao
+        and ctx.ip in ENDERECOS_LOCAIS
+    )
+
+
+async def gerar_codigo_2fa_teste(
+    db: AsyncSession, email: str, senha: str, ctx: ContextoRequisicao
+) -> tuple[str, int]:
+    """Devolve o código 2FA do administrador — SOMENTE no ambiente de teste local.
+
+    Continua exigindo e-mail e senha corretos (com bloqueio por tentativas) e registra na
+    auditoria. Fora do ambiente de teste a rota responde 404, como se não existisse.
+    """
+    if not gerador_2fa_teste_disponivel(ctx):
+        raise NaoEncontradoErro("Recurso não encontrado.")
+    agora = agora_utc()
+    usuario = await repositorio.buscar_por_email(db, email.lower())
+    if usuario is None or not usuario.eh_admin or not usuario.totp_segredo_cifrado:
+        await verificar_senha_ficticia(senha)
+        raise NaoAutenticadoErro(MENSAGEM_CREDENCIAIS, codigo="CREDENCIAIS_INVALIDAS")
+    if usuario.bloqueado_ate is not None and usuario.bloqueado_ate > agora:
+        raise NaoAutenticadoErro(
+            "Acesso temporariamente bloqueado por excesso de tentativas.",
+            codigo="CONTA_BLOQUEADA_TEMPORARIAMENTE",
+        )
+    if not await verificar_senha(usuario.senha_hash, senha):
+        await _registrar_falha(db, usuario, agora, ctx, motivo="senha_incorreta")
+        raise NaoAutenticadoErro(MENSAGEM_CREDENCIAIS, codigo="CREDENCIAIS_INVALIDAS")
+    codigo, restante = totp.codigo_atual_para_teste(
+        decifrar(usuario.totp_segredo_cifrado), usuario.totp_ultimo_contador
+    )
+    await auditoria.registrar(
+        db, acao="CODIGO_2FA_TESTE_GERADO", usuario_id=usuario.id, entidade="usuarios",
+        entidade_id=usuario.id, ip=ctx.ip,
+    )  # fmt: skip
+    await db.commit()
+    return codigo, restante
 
 
 def _validar_segundo_fator(usuario: Usuario, codigo: str) -> bool:

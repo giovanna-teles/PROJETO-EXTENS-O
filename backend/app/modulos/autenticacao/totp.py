@@ -45,6 +45,21 @@ def verificar_codigo(
     return None
 
 
+def codigo_atual_para_teste(segredo: str, ultimo_contador: int | None) -> tuple[str, int]:
+    """Código válido agora (gerador do ambiente de teste) e segundos até expirar.
+
+    Se o código do período atual já foi usado, devolve o do próximo período (a janela de
+    tolerância aceita) — assim o botão funciona mesmo em logins seguidos.
+    """
+    gerador = pyotp.TOTP(segredo)
+    agora = time.time()
+    contador = int(agora // gerador.interval)
+    if ultimo_contador is not None and contador <= ultimo_contador:
+        contador = ultimo_contador + 1
+    restante = max(1, int((contador + 1) * gerador.interval - agora))
+    return gerador.generate_otp(contador), restante
+
+
 def gerar_codigos_recuperacao() -> list[str]:
     """Códigos de uso único para quando o celular não estiver disponível (ex.: A1B2-C3D4)."""
     codigos = []

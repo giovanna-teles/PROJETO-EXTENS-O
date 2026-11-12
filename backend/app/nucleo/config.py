@@ -8,7 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Raiz do repositório: backend/app/nucleo/config.py -> sobe 3 níveis.
@@ -83,6 +83,10 @@ class Configuracoes(BaseSettings):
     # Etiquetas: com MELHOR_ENVIO_TOKEN usa o Melhor Envio; "etiquetas_simuladas" é só para
     # desenvolvimento/testes. Sem nenhum dos dois, o admin informa o rastreio à mão.
     etiquetas_simuladas: bool = False
+    # SOMENTE PARA TESTES NESTE COMPUTADOR: botão na tela de login que gera o código 2FA do
+    # administrador (dispensa o aplicativo do celular). Anula a proteção do 2FA — por isso é
+    # proibido em produção (a aplicação não inicia) e só atende pedidos vindos do localhost.
+    gerador_2fa_teste: bool = False
 
     # ---- Integrações (adaptadores — ADR-06)
     # E-mail (Etapa 7). "console" grava em arquivo (desenvolvimento); "smtp" envia de verdade.
@@ -113,6 +117,12 @@ class Configuracoes(BaseSettings):
     # ---- LGPD: versões vigentes dos documentos aceitos no cadastro
     versao_termos: str = "1.0"
     versao_privacidade: str = "1.0"
+
+    @model_validator(mode="after")
+    def _proibir_atalhos_em_producao(self) -> "Configuracoes":
+        if self.ambiente == Ambiente.PRODUCAO and self.gerador_2fa_teste:
+            raise ValueError("GERADOR_2FA_TESTE não pode ser usado com AMBIENTE=producao.")
+        return self
 
     @property
     def eh_producao(self) -> bool:

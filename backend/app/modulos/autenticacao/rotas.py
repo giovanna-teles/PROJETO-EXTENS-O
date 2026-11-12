@@ -11,9 +11,12 @@ from app.modulos.autenticacao.dependencias import (
 )
 from app.modulos.autenticacao.esquemas import (
     Cadastro,
+    CodigoTeste,
     ConfirmarEmail,
+    GeradorTesteDisponivel,
     Login,
     Mensagem,
+    PedidoCodigoTeste,
     RedefinirSenha,
     RespostaLogin,
     RespostaSessao,
@@ -60,6 +63,29 @@ async def entrar(dados: Login, db: BancoDados, ctx: Contexto, resposta: Response
         return RespostaLogin(requer_2fa=True)
     definir_cookies(resposta, resultado.sessao)
     return RespostaLogin(usuario=UsuarioSessao.de_usuario(resultado.sessao.usuario))
+
+
+@roteador.get(
+    "/gerador-2fa-teste",
+    summary="(Ambiente de teste) Informa se o gerador de código 2FA está ligado",
+)
+async def gerador_2fa_teste_disponivel(ctx: Contexto) -> GeradorTesteDisponivel:
+    return GeradorTesteDisponivel(disponivel=servico.gerador_2fa_teste_disponivel(ctx))
+
+
+@roteador.post(
+    "/gerador-2fa-teste",
+    summary="(Ambiente de teste) Gera o código 2FA do administrador — nunca em produção",
+)
+async def gerar_codigo_2fa_teste(
+    dados: PedidoCodigoTeste, db: BancoDados, ctx: Contexto
+) -> CodigoTeste:
+    email = str(dados.email).lower()
+    limitador.registrar(
+        f"login:{ctx.ip}:{email}", obter_configuracoes().limite_tentativas_por_minuto
+    )
+    codigo, restante = await servico.gerar_codigo_2fa_teste(db, email, dados.senha, ctx)
+    return CodigoTeste(codigo=codigo, valido_por_segundos=restante)
 
 
 @roteador.post("/sair", summary="Encerra a sessão atual")

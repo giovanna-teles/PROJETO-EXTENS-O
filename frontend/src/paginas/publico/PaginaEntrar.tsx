@@ -29,10 +29,16 @@ export function PaginaEntrar() {
   const [erroGeral, setErroGeral] = useState<string | null>(null);
   const [exigir2fa, setExigir2fa] = useState(false);
 
+  const [geradorDisponivel, setGeradorDisponivel] = useState(false);
+  const [gerando, setGerando] = useState(false);
+  const [avisoCodigo, setAvisoCodigo] = useState<string | null>(null);
+
   const {
     register,
     handleSubmit,
     setFocus,
+    setValue,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm<Dados>({
     resolver: zodResolver(esquema),
@@ -48,6 +54,31 @@ export function PaginaEntrar() {
       setFocus("codigo_2fa");
     }
   }, [exigir2fa, isSubmitting, setFocus]);
+
+  // Ambiente de teste: o servidor só diz "disponível" se o gerador estiver ligado no .env,
+  // fora de produção e com o acesso feito do próprio computador.
+  useEffect(() => {
+    if (!exigir2fa) return;
+    autenticacao
+      .gerador2faDisponivel()
+      .then((r) => setGeradorDisponivel(r.disponivel))
+      .catch(() => setGeradorDisponivel(false));
+  }, [exigir2fa]);
+
+  const gerarCodigo = async () => {
+    setErroGeral(null);
+    setGerando(true);
+    try {
+      const { email, senha } = getValues();
+      const r = await autenticacao.gerarCodigo2faTeste({ email, senha });
+      setValue("codigo_2fa", r.codigo, { shouldValidate: true });
+      setAvisoCodigo(`Código gerado e preenchido (vale por ${r.valido_por_segundos} s).`);
+    } catch (erro) {
+      setErroGeral(mensagemErro(erro));
+    } finally {
+      setGerando(false);
+    }
+  };
 
   const enviar = async (dados: Dados) => {
     setErroGeral(null);
@@ -116,6 +147,29 @@ export function PaginaEntrar() {
               erro={errors.codigo_2fa?.message}
               {...register("codigo_2fa")}
             />
+            {geradorDisponivel && (
+              <div className="rounded-lg border border-dashed border-amber-300 bg-amber-50 p-3">
+                <p className="text-xs font-semibold tracking-wider text-amber-900 uppercase">
+                  Ambiente de teste
+                </p>
+                <p className="mt-1 text-sm text-slate-800">
+                  Sem o celular por perto? Gere o código aqui mesmo.
+                </p>
+                <Botao
+                  variante="fantasma"
+                  carregando={gerando}
+                  onClick={gerarCodigo}
+                  className="mt-2 w-full"
+                >
+                  Gerar código de teste
+                </Botao>
+                {avisoCodigo && (
+                  <p role="status" className="mt-2 text-sm text-green-800">
+                    {avisoCodigo}
+                  </p>
+                )}
+              </div>
+            )}
           </>
         )}
         <Botao type="submit" carregando={isSubmitting} className="w-full">

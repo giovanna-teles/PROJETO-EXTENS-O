@@ -62,6 +62,20 @@ class Login(EsquemaEntrada):
     codigo_2fa: Annotated[str, Field(max_length=20)] | None = None
 
 
+class PedidoCodigoTeste(EsquemaEntrada):
+    email: EmailStr
+    senha: Senha
+
+
+class CodigoTeste(EsquemaSaida):
+    codigo: str
+    valido_por_segundos: int
+
+
+class GeradorTesteDisponivel(EsquemaSaida):
+    disponivel: bool
+
+
 class SolicitarRedefinicao(EsquemaEntrada):
     email: EmailStr
 

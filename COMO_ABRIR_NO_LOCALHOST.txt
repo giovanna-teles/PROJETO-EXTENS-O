@@ -66,6 +66,8 @@ SIMULADOS. Ele já existe neste computador com estas linhas:
    WEBHOOK_SEGREDO=(valor gerado automaticamente — não compartilhe)
    PROVEDOR_NFE=simulado
    ETIQUETAS_SIMULADAS=true
+   GERADOR_2FA_TESTE=true   (botão "Gerar código de teste" no login do admin —
+                            dispensa o app do celular; só funciona neste computador)
 
 Antes de vender de verdade, essas linhas devem ser removidas (veja o README).
 
