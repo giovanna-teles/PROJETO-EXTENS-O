@@ -230,6 +230,7 @@ test.describe("Acessibilidade das telas de conta", () => {
     "/esqueci-senha",
     "/termos-de-uso",
     "/politica-de-privacidade",
+    "/creditos-das-imagens",
   ]) {
     test(`sem violações WCAG em ${rota}`, async ({ page }) => {
       await page.goto(rota);

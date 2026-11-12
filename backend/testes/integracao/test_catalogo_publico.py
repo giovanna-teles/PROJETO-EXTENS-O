@@ -5,6 +5,8 @@ from datetime import timedelta
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modulos.catalogo.cache import cache_catalogo
+from app.modulos.catalogo.modelos import ImagemProduto
 from app.nucleo.banco import agora_utc
 from testes.conftest import AdminTeste
 from testes.fabricas import criar_categoria, criar_marca, criar_produto
@@ -144,6 +146,24 @@ class TestVitrineEFiltros:
             "correias-em-v-classicas": 3,
             "correias-sincronizadoras": 1,
         }
+        assert all(c["imagem"] is None for c in vitrine["categorias"])  # sem fotos ainda
+
+    async def test_categoria_usa_a_foto_de_um_produto_dela(
+        self, cliente: AsyncClient, db: AsyncSession
+    ) -> None:
+        ids = await _montar_catalogo(db)
+        db.add(ImagemProduto(produto_id=ids["b50"], arquivo="b50.webp",
+                             texto_alternativo="Correia B50", eh_principal=True))  # fmt: skip
+        await db.commit()
+        cache_catalogo.limpar()
+        categorias = {
+            c["slug"]: c for c in (await cliente.get(f"{URL}/vitrine")).json()["categorias"]
+        }
+        assert categorias["correias-em-v-classicas"]["imagem"] == {
+            "url": "/imagens/produtos/b50.webp",
+            "texto_alternativo": "Correia B50",
+        }
+        assert categorias["correias-sincronizadoras"]["imagem"] is None
 
     async def test_opcoes_de_filtro(self, cliente: AsyncClient, db: AsyncSession) -> None:
         await _montar_catalogo(db)

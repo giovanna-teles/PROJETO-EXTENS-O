@@ -53,7 +53,7 @@ export function SecaoPrivacidade() {
   return (
     <div className="space-y-8">
       <section aria-labelledby="titulo-exportar" className="rounded-xl bg-white p-6 shadow-sm">
-        <h2 id="titulo-exportar" className="text-xl font-bold text-primaria-900">
+        <h2 id="titulo-exportar" className="text-lg font-semibold text-slate-900">
           Baixar meus dados
         </h2>
         <p className="mt-2 text-slate-700">

@@ -16,11 +16,13 @@ function Documento({ titulo, children }: { titulo: string; children: ReactNode }
   useTituloPagina(titulo);
   return (
     <article className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-3xl font-bold text-primaria-900">{titulo}</h1>
-      <p className="mt-2 rounded-lg bg-secundaria-100 px-4 py-2 text-slate-900">
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[1.75rem]">
+        {titulo}
+      </h1>
+      <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-slate-900">
         Versão 1.0 — rascunho sujeito a revisão jurídica.
       </p>
-      <div className="mt-6 space-y-4 leading-relaxed text-slate-800 [&_h2]:mt-8 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-primaria-900 [&_ul]:list-disc [&_ul]:pl-6">
+      <div className="mt-6 space-y-4 leading-relaxed text-slate-800 [&_h2]:mt-8 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-slate-900 [&_ul]:list-disc [&_ul]:pl-6">
         {children}
       </div>
     </article>

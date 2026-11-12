@@ -91,7 +91,7 @@ function Galeria({ produto }: { produto: ProdutoDetalhe }) {
                 <img
                   src={foto.url}
                   alt={`Ver foto: ${foto.texto_alternativo}`}
-                  className="h-full w-full object-contain"
+                  className="h-full w-full object-cover"
                 />
               </button>
             </li>
@@ -147,7 +147,9 @@ export function PaginaProduto() {
         <Galeria produto={produto} />
         <div className="space-y-4">
           {produto.em_promocao && <SeloPromocao />}
-          <h1 className="text-3xl font-bold text-primaria-900">{produto.nome}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[1.75rem]">
+            {produto.nome}
+          </h1>
           <p className="text-slate-600">
             Código: {produto.sku} · {produto.marca}
           </p>
@@ -166,7 +168,7 @@ export function PaginaProduto() {
           <CompraProduto produto={produto} />
           {produto.descricao && (
             <section aria-labelledby="titulo-descricao">
-              <h2 id="titulo-descricao" className="text-xl font-bold text-primaria-900">
+              <h2 id="titulo-descricao" className="text-lg font-semibold text-slate-900">
                 Descrição
               </h2>
               <p className="mt-2 whitespace-pre-line text-slate-800">{produto.descricao}</p>
@@ -176,7 +178,7 @@ export function PaginaProduto() {
       </div>
 
       <section aria-labelledby="titulo-ficha" className="mt-10">
-        <h2 id="titulo-ficha" className="text-2xl font-bold text-primaria-900">
+        <h2 id="titulo-ficha" className="text-xl font-semibold tracking-tight text-slate-900">
           Ficha técnica
         </h2>
         <div className="mt-4 overflow-x-auto rounded-xl bg-white shadow-sm">

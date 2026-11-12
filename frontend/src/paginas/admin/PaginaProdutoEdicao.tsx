@@ -67,8 +67,8 @@ function GerenciarImagens({
   };
 
   return (
-    <section aria-labelledby="titulo-fotos" className="rounded-xl bg-white p-4 shadow-sm">
-      <h2 id="titulo-fotos" className="text-xl font-bold text-primaria-900">
+    <section aria-labelledby="titulo-fotos" className="rounded-xl bg-white p-5 shadow-sm">
+      <h2 id="titulo-fotos" className="text-lg font-semibold text-slate-900">
         Fotos
       </h2>
       {mensagem && (
@@ -211,8 +211,8 @@ function EstoqueProduto({
 
   const exigeMotivo = tipo !== "ENTRADA";
   return (
-    <section aria-labelledby="titulo-estoque-produto" className="rounded-xl bg-white p-4 shadow-sm">
-      <h2 id="titulo-estoque-produto" className="text-xl font-bold text-primaria-900">
+    <section aria-labelledby="titulo-estoque-produto" className="rounded-xl bg-white p-5 shadow-sm">
+      <h2 id="titulo-estoque-produto" className="text-lg font-semibold text-slate-900">
         Estoque
       </h2>
       <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -224,7 +224,7 @@ function EstoqueProduto({
         ].map(([rotulo, valor]) => (
           <div key={rotulo} className="rounded-lg bg-slate-50 p-3">
             <dt className="text-sm text-slate-600">{rotulo}</dt>
-            <dd className="text-2xl font-bold text-primaria-900">{valor}</dd>
+            <dd className="text-xl font-semibold tracking-tight text-slate-900">{valor}</dd>
           </div>
         ))}
       </dl>
@@ -311,7 +311,7 @@ function EstoqueProduto({
         <div className="mt-2 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Últimas movimentações do produto</caption>
-            <thead className="bg-slate-100 text-slate-700">
+            <thead className="bg-slate-50 text-slate-600">
               <tr>
                 <th scope="col" className="px-3 py-2">
                   Data
@@ -423,7 +423,7 @@ export function PaginaProdutoEdicao() {
         ← Voltar para produtos
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold text-primaria-900">
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[1.75rem]">
           {atual ? atual.nome : "Novo produto"}
         </h1>
         {atual && (

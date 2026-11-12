@@ -38,7 +38,7 @@ function Resumo({ versao }: { versao: number }) {
   return (
     <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {cartoes.map((c) => (
-        <div key={c.rotulo} className="rounded-xl bg-white p-4 shadow-sm">
+        <div key={c.rotulo} className="rounded-xl bg-white p-5 shadow-sm">
           <dt className="text-sm text-slate-700">{c.rotulo}</dt>
           <dd
             className={`text-xl font-bold ${c.alerta && c.valor > 0 ? "text-perigo-700" : "text-primaria-900"}`}
@@ -113,7 +113,7 @@ function NovoLancamento({ aoCriar }: { aoCriar: () => void }) {
       aria-label="Novo lançamento"
       onSubmit={salvar}
       noValidate
-      className="grid gap-4 rounded-xl bg-white p-4 shadow-sm md:grid-cols-2"
+      className="grid gap-4 rounded-xl bg-white p-5 shadow-sm md:grid-cols-2"
     >
       <div className="md:col-span-2">
         {mensagem && (
@@ -375,7 +375,7 @@ export function AbaContas() {
         role="search"
         aria-label="Filtrar lançamentos"
         onSubmit={filtrar}
-        className="grid gap-4 rounded-xl bg-white p-4 shadow-sm md:grid-cols-4 md:items-end"
+        className="grid gap-4 rounded-xl bg-white p-5 shadow-sm md:grid-cols-4 md:items-end"
       >
         <CampoSelecao
           rotulo="Tipo"
@@ -412,7 +412,7 @@ export function AbaContas() {
             <div className="overflow-x-auto rounded-xl bg-white shadow-sm">
               <table className="w-full text-left">
                 <caption className="sr-only">Lançamentos financeiros</caption>
-                <thead className="bg-slate-100 text-sm text-slate-700">
+                <thead className="bg-slate-50 text-slate-600">
                   <tr>
                     <th scope="col" className="px-4 py-3">
                       Vencimento

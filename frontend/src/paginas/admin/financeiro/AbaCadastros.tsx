@@ -52,8 +52,8 @@ function PlanoDeContas() {
   };
 
   return (
-    <section aria-labelledby="titulo-plano" className="space-y-3 rounded-xl bg-white p-4 shadow-sm">
-      <h2 id="titulo-plano" className="text-xl font-bold text-primaria-900">
+    <section aria-labelledby="titulo-plano" className="space-y-3 rounded-xl bg-white p-5 shadow-sm">
+      <h2 id="titulo-plano" className="text-lg font-semibold text-slate-900">
         Plano de contas
       </h2>
       {erro && <Alerta tipo="erro">{erro}</Alerta>}
@@ -133,9 +133,9 @@ function Fornecedores() {
   return (
     <section
       aria-labelledby="titulo-fornecedores"
-      className="space-y-3 rounded-xl bg-white p-4 shadow-sm"
+      className="space-y-3 rounded-xl bg-white p-5 shadow-sm"
     >
-      <h2 id="titulo-fornecedores" className="text-xl font-bold text-primaria-900">
+      <h2 id="titulo-fornecedores" className="text-lg font-semibold text-slate-900">
         Fornecedores
       </h2>
       {erro && <Alerta tipo="erro">{erro}</Alerta>}
@@ -223,9 +223,9 @@ function Configuracoes({ inicial }: { inicial: ConfiguracoesFinanceiro }) {
       aria-label="Configurações do financeiro"
       onSubmit={salvar}
       noValidate
-      className="grid gap-4 rounded-xl bg-white p-4 shadow-sm md:grid-cols-2"
+      className="grid gap-4 rounded-xl bg-white p-5 shadow-sm md:grid-cols-2"
     >
-      <h2 className="text-xl font-bold text-primaria-900 md:col-span-2">
+      <h2 className="text-lg font-semibold text-slate-900 md:col-span-2">
         Configurações do financeiro
       </h2>
       {mensagem && (

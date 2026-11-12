@@ -58,7 +58,10 @@ export function PaginaAuditoria() {
 
   return (
     <section aria-labelledby="titulo-auditoria">
-      <h1 id="titulo-auditoria" className="text-3xl font-bold text-primaria-900">
+      <h1
+        id="titulo-auditoria"
+        className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[1.75rem]"
+      >
         Auditoria
       </h1>
       <p className="mt-1 text-slate-700">
@@ -69,7 +72,7 @@ export function PaginaAuditoria() {
         role="search"
         aria-label="Filtrar auditoria"
         onSubmit={filtrar}
-        className="mt-4 grid gap-4 rounded-xl bg-white p-4 shadow-sm md:grid-cols-3 md:items-end"
+        className="mt-4 grid gap-4 rounded-xl bg-white p-5 shadow-sm md:grid-cols-3 md:items-end"
       >
         <CampoSelecao
           rotulo="Ação"
@@ -99,7 +102,7 @@ export function PaginaAuditoria() {
             <div className="overflow-x-auto rounded-xl bg-white shadow-sm">
               <table className="w-full text-left text-sm">
                 <caption className="sr-only">Registros de auditoria</caption>
-                <thead className="bg-slate-100 text-slate-700">
+                <thead className="bg-slate-50 text-slate-600">
                   <tr>
                     <th scope="col" className="px-3 py-3">
                       Data/hora

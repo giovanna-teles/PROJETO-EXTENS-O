@@ -32,7 +32,7 @@ function LinhaItem({ item, aoErro }: { item: ItemCarrinho; aoErro: (texto: strin
   };
 
   return (
-    <li className="flex flex-col gap-3 rounded-xl bg-white p-4 shadow-sm sm:flex-row">
+    <li className="flex flex-col gap-3 rounded-xl bg-white p-5 shadow-sm sm:flex-row">
       <div className="w-24 shrink-0">
         <ImagemProduto imagem={item.imagem} nomeProduto={item.nome} />
       </div>
@@ -173,7 +173,9 @@ export function PaginaCarrinho() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="text-3xl font-bold text-primaria-900">Carrinho</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[1.75rem]">
+        Carrinho
+      </h1>
       {erro && (
         <div className="mt-4">
           <Alerta tipo="erro" focar>
@@ -216,9 +218,9 @@ export function PaginaCarrinho() {
 
           <aside
             aria-labelledby="titulo-resumo"
-            className="h-fit space-y-4 rounded-xl bg-white p-4 shadow-sm"
+            className="h-fit space-y-4 rounded-xl bg-white p-5 shadow-sm"
           >
-            <h2 id="titulo-resumo" className="text-xl font-bold text-primaria-900">
+            <h2 id="titulo-resumo" className="text-lg font-semibold text-slate-900">
               Resumo
             </h2>
             <FormularioCupom />

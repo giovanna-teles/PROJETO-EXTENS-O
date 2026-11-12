@@ -48,8 +48,8 @@ export function FaixasDescontoProduto({ produtoId }: { produtoId: number }) {
   };
 
   return (
-    <section aria-labelledby="titulo-faixas-admin" className="rounded-xl bg-white p-4 shadow-sm">
-      <h2 id="titulo-faixas-admin" className="text-xl font-bold text-primaria-900">
+    <section aria-labelledby="titulo-faixas-admin" className="rounded-xl bg-white p-5 shadow-sm">
+      <h2 id="titulo-faixas-admin" className="text-lg font-semibold text-slate-900">
         Desconto por quantidade
       </h2>
       <p className="text-sm text-slate-700">

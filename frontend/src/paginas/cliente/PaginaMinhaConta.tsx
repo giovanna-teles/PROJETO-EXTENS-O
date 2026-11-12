@@ -55,7 +55,9 @@ export function PaginaMinhaConta() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="text-3xl font-bold text-primaria-900">Minha conta</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[1.75rem]">
+        Minha conta
+      </h1>
       <p className="mt-1 text-slate-700">Olá, {usuario?.nome.split(" ")[0]}!</p>
 
       <div className="mt-4 space-y-3">

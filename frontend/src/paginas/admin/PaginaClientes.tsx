@@ -58,7 +58,10 @@ export function PaginaClientes() {
 
   return (
     <section aria-labelledby="titulo-clientes">
-      <h1 id="titulo-clientes" className="text-3xl font-bold text-primaria-900">
+      <h1
+        id="titulo-clientes"
+        className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[1.75rem]"
+      >
         Clientes
       </h1>
 
@@ -66,7 +69,7 @@ export function PaginaClientes() {
         role="search"
         aria-label="Filtrar clientes"
         onSubmit={filtrar}
-        className="mt-4 grid gap-4 rounded-xl bg-white p-4 shadow-sm md:grid-cols-4 md:items-end"
+        className="mt-4 grid gap-4 rounded-xl bg-white p-5 shadow-sm md:grid-cols-4 md:items-end"
       >
         <Campo
           rotulo="Buscar"
@@ -114,7 +117,7 @@ export function PaginaClientes() {
               <div className="overflow-x-auto rounded-xl bg-white shadow-sm">
                 <table className="w-full text-left">
                   <caption className="sr-only">Lista de clientes</caption>
-                  <thead className="bg-slate-100 text-sm text-slate-700">
+                  <thead className="bg-slate-50 text-slate-600">
                     <tr>
                       <th scope="col" className="px-4 py-3">
                         Cliente

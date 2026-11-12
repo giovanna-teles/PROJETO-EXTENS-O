@@ -81,7 +81,7 @@ export function PaginaCatalogo() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
-      <h1 className="text-3xl font-bold text-primaria-900">
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[1.75rem]">
         {categoriaAtual ? categoriaAtual.nome : "Catálogo"}
       </h1>
       {categoriaAtual?.descricao && (
@@ -89,8 +89,10 @@ export function PaginaCatalogo() {
       )}
 
       <div className="mt-6 flex flex-col gap-6 lg:flex-row">
-        <details className="rounded-xl bg-white p-4 shadow-sm lg:w-72 lg:shrink-0" open>
-          <summary className="cursor-pointer text-lg font-bold text-primaria-900">Filtros</summary>
+        <details className="rounded-xl bg-white p-5 shadow-sm lg:w-72 lg:shrink-0" open>
+          <summary className="cursor-pointer text-base font-semibold text-slate-900">
+            Filtros
+          </summary>
           {/* key: recria o formulário quando a URL muda (ex.: botão Voltar). */}
           <form
             key={chave}

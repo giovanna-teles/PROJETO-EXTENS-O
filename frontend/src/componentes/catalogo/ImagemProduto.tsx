@@ -19,7 +19,7 @@ export function ImagemProduto({
         alt={imagem.texto_alternativo}
         loading={prioridade ? "eager" : "lazy"}
         decoding="async"
-        className={`aspect-square w-full bg-white object-contain ${className}`}
+        className={`aspect-square w-full bg-slate-50 object-cover ${className}`}
       />
     );
   }

@@ -19,10 +19,10 @@ export function CaixaSelecao({ children, erro, id, ...props }: PropsCaixaSelecao
           type="checkbox"
           aria-invalid={erro ? true : undefined}
           aria-describedby={idErro}
-          className="mt-1 h-5 w-5 shrink-0 accent-primaria-600"
+          className="mt-0.5 h-4.5 w-4.5 rounded shrink-0 accent-primaria-600"
           {...props}
         />
-        <label htmlFor={idCampo} className="text-slate-800">
+        <label htmlFor={idCampo} className="text-sm text-slate-700">
           {children}
         </label>
       </div>

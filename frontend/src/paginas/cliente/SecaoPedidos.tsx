@@ -25,7 +25,7 @@ export function SecaoPedidos() {
 
   return (
     <section aria-labelledby="titulo-pedidos">
-      <h2 id="titulo-pedidos" className="text-2xl font-bold text-primaria-900">
+      <h2 id="titulo-pedidos" className="text-xl font-semibold tracking-tight text-slate-900">
         Meus pedidos
       </h2>
       {dados.itens.length === 0 ? (
@@ -38,7 +38,7 @@ export function SecaoPedidos() {
       ) : (
         <ul className="mt-4 space-y-3">
           {dados.itens.map((p) => (
-            <li key={p.numero} className="rounded-xl bg-white p-4 shadow-sm">
+            <li key={p.numero} className="rounded-xl bg-white p-5 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <Link

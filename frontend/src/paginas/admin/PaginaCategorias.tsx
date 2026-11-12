@@ -60,7 +60,7 @@ function FormularioCategoria({
     <form
       aria-label={inicial ? "Editar categoria" : "Nova categoria"}
       onSubmit={enviar}
-      className="grid gap-4 rounded-xl bg-white p-4 shadow-sm md:grid-cols-6 md:items-end"
+      className="grid gap-4 rounded-xl bg-white p-5 shadow-sm md:grid-cols-6 md:items-end"
     >
       {erro && (
         <div className="md:col-span-6">
@@ -138,7 +138,10 @@ export function PaginaCategorias() {
   return (
     <section aria-labelledby="titulo-categorias-admin" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 id="titulo-categorias-admin" className="text-3xl font-bold text-primaria-900">
+        <h1
+          id="titulo-categorias-admin"
+          className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[1.75rem]"
+        >
           Categorias
         </h1>
         {!editando && <Botao onClick={() => setEditando("nova")}>Nova categoria</Botao>}
@@ -158,7 +161,7 @@ export function PaginaCategorias() {
         <div className="overflow-x-auto rounded-xl bg-white shadow-sm">
           <table className="w-full text-left">
             <caption className="sr-only">Categorias cadastradas</caption>
-            <thead className="bg-slate-100 text-sm text-slate-700">
+            <thead className="bg-slate-50 text-slate-600">
               <tr>
                 <th scope="col" className="px-4 py-3">
                   Ordem
@@ -238,7 +241,10 @@ export function PaginaMarcas() {
 
   return (
     <section aria-labelledby="titulo-marcas" className="space-y-4">
-      <h1 id="titulo-marcas" className="text-3xl font-bold text-primaria-900">
+      <h1
+        id="titulo-marcas"
+        className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[1.75rem]"
+      >
         Marcas
       </h1>
       {mensagem && <Alerta tipo={mensagem.tipo}>{mensagem.texto}</Alerta>}
@@ -246,7 +252,7 @@ export function PaginaMarcas() {
         key={editando?.id ?? "nova"}
         aria-label={editando ? "Editar marca" : "Nova marca"}
         onSubmit={salvar}
-        className="flex flex-col gap-4 rounded-xl bg-white p-4 shadow-sm md:flex-row md:items-end"
+        className="flex flex-col gap-4 rounded-xl bg-white p-5 shadow-sm md:flex-row md:items-end"
       >
         <Campo
           rotulo={editando ? "Nome da marca" : "Nova marca"}
@@ -275,7 +281,7 @@ export function PaginaMarcas() {
           {dados.map((m) => (
             <li
               key={m.id}
-              className="flex items-center justify-between gap-2 rounded-xl bg-white p-4 shadow-sm"
+              className="flex items-center justify-between gap-2 rounded-xl bg-white p-5 shadow-sm"
             >
               <span className="font-semibold">{m.nome}</span>
               <span className="flex items-center gap-2">

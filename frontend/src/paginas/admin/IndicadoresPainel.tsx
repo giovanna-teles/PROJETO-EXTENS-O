@@ -25,10 +25,13 @@ function Indicador({
   detalhe?: string;
 }) {
   return (
-    <div className="rounded-xl bg-white p-4 shadow-sm">
-      <dt className="text-sm text-slate-700">{rotulo}</dt>
-      <dd className="text-2xl font-bold text-primaria-900">{valor}</dd>
-      {detalhe && <dd className="text-sm text-slate-600">{detalhe}</dd>}
+    <div className="relative overflow-hidden rounded-xl bg-white p-5 shadow-sm">
+      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-primaria-600" />
+      <dt className="text-xs font-semibold tracking-wider text-slate-600 uppercase">{rotulo}</dt>
+      <dd className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">
+        {valor}
+      </dd>
+      {detalhe && <dd className="mt-1 text-sm text-slate-600">{detalhe}</dd>}
     </div>
   );
 }
@@ -68,7 +71,7 @@ export function IndicadoresPainel() {
       <h2 id="titulo-indicadores" className="sr-only">
         Indicadores
       </h2>
-      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Indicador
           rotulo="Vendas hoje"
           valor={formatarMoeda(dados.hoje.faturamento_centavos)}
@@ -95,10 +98,10 @@ export function IndicadoresPainel() {
       </dl>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="rounded-xl bg-white p-4 shadow-sm lg:col-span-2">
+        <div className="rounded-xl bg-white p-5 shadow-sm lg:col-span-2">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-lg font-bold text-primaria-900">Faturamento</h3>
-            <fieldset className="flex gap-1">
+            <h3 className="text-base font-semibold text-slate-900">Faturamento</h3>
+            <fieldset className="flex gap-0.5 rounded-lg bg-slate-100 p-0.5">
               <legend className="sr-only">Período do gráfico</legend>
               {(
                 [
@@ -108,10 +111,10 @@ export function IndicadoresPainel() {
               ).map(([valor, rotulo]) => (
                 <label
                   key={valor}
-                  className={`cursor-pointer rounded-lg border px-3 py-1 text-sm font-semibold ${
+                  className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-secundaria-400 ${
                     periodo === valor
-                      ? "border-primaria-600 bg-primaria-600 text-white"
-                      : "border-slate-300 text-slate-700"
+                      ? "bg-white text-slate-900 shadow-xs"
+                      : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
                   <input
@@ -136,8 +139,8 @@ export function IndicadoresPainel() {
             pontos={pontos(dados, periodo)}
           />
         </div>
-        <div className="rounded-xl bg-white p-4 shadow-sm">
-          <h3 className="mb-2 text-lg font-bold text-primaria-900">Pedidos em andamento</h3>
+        <div className="rounded-xl bg-white p-5 shadow-sm">
+          <h3 className="mb-2 text-base font-semibold text-slate-900">Pedidos em andamento</h3>
           <ul className="divide-y divide-slate-200">
             {dados.pedidos_por_status.map((s) => (
               <li key={s.status} className="flex justify-between py-2">
@@ -147,7 +150,7 @@ export function IndicadoresPainel() {
                 >
                   {NOMES_STATUS_PEDIDO[s.status as StatusPedido] ?? s.status}
                 </Link>
-                <span className="font-bold">{s.quantidade}</span>
+                <span className="font-semibold text-slate-900 tabular-nums">{s.quantidade}</span>
               </li>
             ))}
           </ul>

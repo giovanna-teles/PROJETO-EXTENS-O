@@ -195,7 +195,7 @@ export function PaginaPedidoCliente() {
       )}
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="titulo-pedido" className="text-2xl font-bold text-primaria-900">
+          <h2 id="titulo-pedido" className="text-xl font-semibold tracking-tight text-slate-900">
             Pedido {pedido.numero}
           </h2>
           <p className="text-slate-700">Feito em {formatarDataHora(pedido.criado_em)}</p>
@@ -211,9 +211,9 @@ export function PaginaPedidoCliente() {
         <div className="space-y-6 lg:col-span-2">
           <section
             aria-labelledby="titulo-pagamento"
-            className="space-y-3 rounded-xl bg-white p-4 shadow-sm"
+            className="space-y-3 rounded-xl bg-white p-5 shadow-sm"
           >
-            <h3 id="titulo-pagamento" className="text-xl font-bold text-primaria-900">
+            <h3 id="titulo-pagamento" className="text-lg font-semibold text-slate-900">
               Pagamento
             </h3>
             <p>
@@ -233,15 +233,15 @@ export function PaginaPedidoCliente() {
             {pedido.pode_cancelar && <CancelarPedido pedido={pedido} aoAtualizar={definirDados} />}
           </section>
 
-          <section aria-labelledby="titulo-itens" className="rounded-xl bg-white p-4 shadow-sm">
-            <h3 id="titulo-itens" className="mb-3 text-xl font-bold text-primaria-900">
+          <section aria-labelledby="titulo-itens" className="rounded-xl bg-white p-5 shadow-sm">
+            <h3 id="titulo-itens" className="mb-3 text-lg font-semibold text-slate-900">
               Itens
             </h3>
             <ItensPedido pedido={pedido} />
           </section>
 
-          <section aria-labelledby="titulo-entrega" className="rounded-xl bg-white p-4 shadow-sm">
-            <h3 id="titulo-entrega" className="mb-3 text-xl font-bold text-primaria-900">
+          <section aria-labelledby="titulo-entrega" className="rounded-xl bg-white p-5 shadow-sm">
+            <h3 id="titulo-entrega" className="mb-3 text-lg font-semibold text-slate-900">
               Entrega
             </h3>
             <EnderecoEntrega pedido={pedido} />
@@ -253,8 +253,8 @@ export function PaginaPedidoCliente() {
           </section>
 
           {posvenda.notas_fiscais.length > 0 && (
-            <section aria-labelledby="titulo-notas" className="rounded-xl bg-white p-4 shadow-sm">
-              <h3 id="titulo-notas" className="mb-3 text-xl font-bold text-primaria-900">
+            <section aria-labelledby="titulo-notas" className="rounded-xl bg-white p-5 shadow-sm">
+              <h3 id="titulo-notas" className="mb-3 text-lg font-semibold text-slate-900">
                 Nota fiscal
               </h3>
               <NotasFiscaisCliente pedido={pedido} />
@@ -264,9 +264,9 @@ export function PaginaPedidoCliente() {
           {posvenda.estornos.length > 0 && (
             <section
               aria-labelledby="titulo-estornos"
-              className="rounded-xl bg-white p-4 shadow-sm"
+              className="rounded-xl bg-white p-5 shadow-sm"
             >
-              <h3 id="titulo-estornos" className="mb-3 text-xl font-bold text-primaria-900">
+              <h3 id="titulo-estornos" className="mb-3 text-lg font-semibold text-slate-900">
                 Estorno
               </h3>
               <EstornosCliente pedido={pedido} aoAtualizar={definirDados} />
@@ -276,9 +276,9 @@ export function PaginaPedidoCliente() {
           {(posvenda.devolucoes.length > 0 || posvenda.pode_solicitar_devolucao) && (
             <section
               aria-labelledby="titulo-devolucoes"
-              className="space-y-3 rounded-xl bg-white p-4 shadow-sm"
+              className="space-y-3 rounded-xl bg-white p-5 shadow-sm"
             >
-              <h3 id="titulo-devolucoes" className="text-xl font-bold text-primaria-900">
+              <h3 id="titulo-devolucoes" className="text-lg font-semibold text-slate-900">
                 Trocas e devoluções
               </h3>
               <DevolucoesCliente pedido={pedido} />
@@ -288,14 +288,14 @@ export function PaginaPedidoCliente() {
         </div>
 
         <aside className="h-fit space-y-6">
-          <section aria-labelledby="titulo-valores" className="rounded-xl bg-white p-4 shadow-sm">
-            <h3 id="titulo-valores" className="mb-2 text-xl font-bold text-primaria-900">
+          <section aria-labelledby="titulo-valores" className="rounded-xl bg-white p-5 shadow-sm">
+            <h3 id="titulo-valores" className="mb-2 text-lg font-semibold text-slate-900">
               Valores
             </h3>
             <ValoresPedido pedido={pedido} />
           </section>
-          <section aria-labelledby="titulo-historico" className="rounded-xl bg-white p-4 shadow-sm">
-            <h3 id="titulo-historico" className="mb-3 text-xl font-bold text-primaria-900">
+          <section aria-labelledby="titulo-historico" className="rounded-xl bg-white p-5 shadow-sm">
+            <h3 id="titulo-historico" className="mb-3 text-lg font-semibold text-slate-900">
               Acompanhamento
             </h3>
             <LinhaDoTempo historico={pedido.historico} />

@@ -69,9 +69,9 @@ function Formulario({ inicial }: { inicial: DadosEmpresa }) {
       aria-label="Dados da empresa"
       onSubmit={salvar}
       noValidate
-      className="space-y-4 rounded-xl bg-white p-4 shadow-sm"
+      className="space-y-4 rounded-xl bg-white p-5 shadow-sm"
     >
-      <h2 className="text-xl font-bold text-primaria-900">Dados da empresa</h2>
+      <h2 className="text-lg font-semibold text-slate-900">Dados da empresa</h2>
       <p className="text-slate-700">
         Aparecem na página “Trocas, devoluções e contato” (exigência do Decreto 7.962/2013), como
         emitente da NF-e e como remetente das etiquetas. Regime tributário e série da NF-e devem ser

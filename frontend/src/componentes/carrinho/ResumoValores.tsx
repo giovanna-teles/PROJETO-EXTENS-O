@@ -14,7 +14,7 @@ function Linha({
 }) {
   return (
     <div
-      className={`flex justify-between gap-4 py-1 ${destaque ? "border-t border-slate-200 pt-3 text-lg font-bold text-primaria-900" : ""}`}
+      className={`flex justify-between gap-4 py-1 ${destaque ? "border-t border-slate-200 pt-3 text-base font-semibold text-slate-900" : ""}`}
     >
       <dt>{rotulo}</dt>
       <dd className="whitespace-nowrap">{valor}</dd>

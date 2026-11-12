@@ -13,11 +13,12 @@ export function CartaoFormulario({
   children: ReactNode;
 }) {
   return (
-    <section className={`mx-auto w-full ${largura} px-4 py-10`}>
-      <div className="rounded-2xl bg-white p-6 shadow-md sm:p-8">
-        <h1 className="text-2xl font-bold text-primaria-900">{titulo}</h1>
-        {subtitulo && <p className="mt-2 text-slate-700">{subtitulo}</p>}
-        <div className="mt-6">{children}</div>
+    <section className={`mx-auto w-full ${largura} px-4 py-12 sm:py-16`}>
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-lg sm:p-10">
+        <div aria-hidden="true" className="mb-5 h-1 w-10 rounded-full bg-secundaria-400" />
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{titulo}</h1>
+        {subtitulo && <p className="mt-2 text-slate-600">{subtitulo}</p>}
+        <div className="mt-8">{children}</div>
       </div>
     </section>
   );

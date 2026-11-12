@@ -56,6 +56,8 @@ export interface CategoriaVitrine {
   slug: string;
   descricao: string | null;
   quantidade_produtos: number;
+  /** Foto de um produto da categoria (só na vitrine). */
+  imagem?: ImagemPublica | null;
 }
 
 export interface Vitrine {

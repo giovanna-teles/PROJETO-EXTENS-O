@@ -3,6 +3,7 @@
 Execução: `uv run uvicorn app.main:app --reload` (dentro da pasta backend).
 """
 
+import mimetypes
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -38,6 +39,10 @@ from app.nucleo.erros import registrar_tratadores_erro
 from app.nucleo.logs import configurar_logs, obter_logger
 from app.nucleo.middlewares import CabecalhosSegurancaMiddleware, CorrelacaoMiddleware
 from app.nucleo.spa import montar_spa
+
+# O registro do Windows nem sempre conhece .webp: sem isto as fotos saem como
+# "application/octet-stream" e, com o cabeçalho nosniff, o navegador pode recusá-las.
+mimetypes.add_type("image/webp", ".webp")
 
 logger = obter_logger(__name__)
 

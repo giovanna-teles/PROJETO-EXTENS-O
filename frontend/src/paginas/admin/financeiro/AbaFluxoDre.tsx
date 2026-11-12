@@ -48,7 +48,7 @@ export function AbaFluxo() {
       <form
         aria-label="Período do fluxo de caixa"
         onSubmit={aplicar}
-        className="grid gap-4 rounded-xl bg-white p-4 shadow-sm md:grid-cols-4 md:items-end"
+        className="grid gap-4 rounded-xl bg-white p-5 shadow-sm md:grid-cols-4 md:items-end"
       >
         <Campo rotulo="De" name="inicio" type="date" defaultValue={periodo.inicio} required />
         <Campo rotulo="Até" name="fim" type="date" defaultValue={periodo.fim} required />
@@ -74,7 +74,7 @@ export function AbaFluxo() {
               ["A receber atrasado", dados.receber_atrasado_centavos],
               ["A pagar atrasado", dados.pagar_atrasado_centavos],
             ].map(([rotulo, valor]) => (
-              <div key={rotulo} className="rounded-xl bg-white p-4 shadow-sm">
+              <div key={rotulo} className="rounded-xl bg-white p-5 shadow-sm">
                 <dt className="text-sm text-slate-700">{rotulo}</dt>
                 <dd
                   className={`text-xl font-bold ${Number(valor) < 0 ? "text-perigo-700" : "text-primaria-900"}`}
@@ -102,7 +102,7 @@ export function AbaFluxo() {
             >
               <table className="w-full text-right">
                 <caption className="sr-only">Fluxo de caixa por período</caption>
-                <thead className="bg-slate-100 text-sm text-slate-700">
+                <thead className="bg-slate-50 text-slate-600">
                   <tr>
                     <th scope="col" className="px-4 py-3 text-left">
                       Período
@@ -194,7 +194,7 @@ export function AbaDre() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end gap-4 rounded-xl bg-white p-4 shadow-sm">
+      <div className="flex flex-wrap items-end gap-4 rounded-xl bg-white p-5 shadow-sm">
         <CampoSelecao
           rotulo="Ano"
           value={String(ano)}
@@ -228,7 +228,7 @@ export function AbaDre() {
           >
             <table className="w-full text-right text-sm">
               <caption className="sr-only">DRE gerencial de {ano}, mês a mês</caption>
-              <thead className="bg-slate-100 text-slate-700">
+              <thead className="bg-slate-50 text-slate-600">
                 <tr>
                   <th scope="col" className="px-3 py-2 text-left">
                     Linha

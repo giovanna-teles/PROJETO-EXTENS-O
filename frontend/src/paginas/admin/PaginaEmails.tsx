@@ -34,9 +34,9 @@ function Situacao({ aoMensagem }: { aoMensagem: (m: Mensagem) => void }) {
   return (
     <section
       aria-labelledby="titulo-situacao"
-      className="space-y-3 rounded-xl bg-white p-4 shadow-sm"
+      className="space-y-3 rounded-xl bg-white p-5 shadow-sm"
     >
-      <h2 id="titulo-situacao" className="text-xl font-bold text-primaria-900">
+      <h2 id="titulo-situacao" className="text-lg font-semibold text-slate-900">
         Configuração de envio
       </h2>
       <p>
@@ -127,7 +127,9 @@ export function PaginaEmails() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold text-primaria-900">E-mails</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[1.75rem]">
+        E-mails
+      </h1>
       {mensagem && (
         <Alerta tipo={mensagem.tipo} focar={mensagem.tipo === "erro"}>
           {mensagem.texto}
@@ -136,14 +138,14 @@ export function PaginaEmails() {
       <Situacao aoMensagem={setMensagem} />
 
       <section aria-labelledby="titulo-lista-emails" className="space-y-4">
-        <h2 id="titulo-lista-emails" className="text-xl font-bold text-primaria-900">
+        <h2 id="titulo-lista-emails" className="text-lg font-semibold text-slate-900">
           E-mails automáticos
         </h2>
         <form
           role="search"
           aria-label="Filtrar e-mails"
           onSubmit={filtrar}
-          className="flex flex-wrap items-end gap-4 rounded-xl bg-white p-4 shadow-sm"
+          className="flex flex-wrap items-end gap-4 rounded-xl bg-white p-5 shadow-sm"
         >
           <CampoSelecao
             rotulo="Situação"
@@ -168,7 +170,7 @@ export function PaginaEmails() {
               <div className="overflow-x-auto rounded-xl bg-white shadow-sm">
                 <table className="w-full text-left">
                   <caption className="sr-only">Lista de e-mails</caption>
-                  <thead className="bg-slate-100 text-sm text-slate-700">
+                  <thead className="bg-slate-50 text-slate-600">
                     <tr>
                       <th scope="col" className="px-4 py-3">
                         E-mail

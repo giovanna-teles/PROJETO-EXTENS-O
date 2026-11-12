@@ -24,7 +24,7 @@ export function CampoSelecao({
   const idErro = erro ? `${idCampo}-erro` : undefined;
   return (
     <div className={className}>
-      <label htmlFor={idCampo} className="mb-1 block font-semibold text-slate-800">
+      <label htmlFor={idCampo} className="mb-1.5 block text-sm font-medium text-slate-700">
         {rotulo}
         {obrigatorio && (
           <span className="text-perigo-700" aria-hidden="true">

@@ -68,7 +68,7 @@ function AcoesBloqueio({
 
   return (
     <section aria-labelledby="titulo-acoes" className="rounded-xl bg-white p-6 shadow-sm">
-      <h2 id="titulo-acoes" className="text-xl font-bold text-primaria-900">
+      <h2 id="titulo-acoes" className="text-lg font-semibold text-slate-900">
         Acesso
       </h2>
       {erro && (
@@ -146,7 +146,7 @@ export function PaginaClienteDetalhe() {
         ← Voltar para clientes
       </Link>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-3xl font-bold text-primaria-900">
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[1.75rem]">
           {cliente.razao_social ?? cliente.nome}
         </h1>
         <Situacao bloqueado={cliente.eh_bloqueado} />
@@ -154,7 +154,7 @@ export function PaginaClienteDetalhe() {
       {mensagem && <Alerta tipo="sucesso">{mensagem}</Alerta>}
 
       <section aria-labelledby="titulo-cadastro" className="rounded-xl bg-white p-6 shadow-sm">
-        <h2 id="titulo-cadastro" className="text-xl font-bold text-primaria-900">
+        <h2 id="titulo-cadastro" className="text-lg font-semibold text-slate-900">
           Cadastro
         </h2>
         <dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -201,7 +201,7 @@ export function PaginaClienteDetalhe() {
         aria-labelledby="titulo-enderecos-cliente"
         className="rounded-xl bg-white p-6 shadow-sm"
       >
-        <h2 id="titulo-enderecos-cliente" className="text-xl font-bold text-primaria-900">
+        <h2 id="titulo-enderecos-cliente" className="text-lg font-semibold text-slate-900">
           Endereços
         </h2>
         {cliente.enderecos.length === 0 ? (

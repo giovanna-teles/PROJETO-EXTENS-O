@@ -62,7 +62,7 @@ export function SecaoSeguranca() {
 
   return (
     <section aria-labelledby="titulo-seguranca" className="max-w-lg">
-      <h2 id="titulo-seguranca" className="text-xl font-bold text-primaria-900">
+      <h2 id="titulo-seguranca" className="text-lg font-semibold text-slate-900">
         Trocar senha
       </h2>
       <form noValidate onSubmit={handleSubmit(enviar)} className="mt-4 space-y-4">

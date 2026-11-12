@@ -14,6 +14,7 @@ from app.compartilhado.esquemas import ParametrosPaginacao
 from app.modulos.catalogo.cache import cache_catalogo
 from app.modulos.catalogo.esquemas import (
     CategoriaVitrine,
+    ImagemPublica,
     OpcoesFiltro,
     Ordenacao,
     ProdutoDetalhe,
@@ -21,7 +22,7 @@ from app.modulos.catalogo.esquemas import (
     ReferenciaSimples,
     Vitrine,
 )
-from app.modulos.catalogo.modelos import Categoria, Marca, Produto
+from app.modulos.catalogo.modelos import Categoria, ImagemProduto, Marca, Produto
 from app.modulos.catalogo.precos import condicao_promocao_vigente, expressao_preco_atual
 from app.modulos.descontos.servico import faixas_por_produto
 from app.nucleo.banco import agora_utc
@@ -151,15 +152,41 @@ async def _categorias_com_contagem(db: AsyncSession) -> list[CategoriaVitrine]:
         .where(Categoria.eh_ativo.is_(True))
         .order_by(Categoria.ordem, Categoria.nome)
     )
+    imagens = await _imagem_por_categoria(db)
     return [
         CategoriaVitrine(
             nome=c.nome,
             slug=c.slug,
             descricao=c.descricao,
             quantidade_produtos=contagens.get(c.id, 0),
+            imagem=imagens.get(c.id),
         )
         for c in categorias
     ]
+
+
+async def _imagem_por_categoria(db: AsyncSession) -> dict[int, ImagemPublica]:
+    """Foto principal do primeiro produto visível (com foto) de cada categoria."""
+    linhas = await db.execute(
+        select(Produto.categoria_id, ImagemProduto.arquivo, ImagemProduto.texto_alternativo)
+        .join(ImagemProduto, ImagemProduto.produto_id == Produto.id)
+        .join(Marca, Produto.marca_id == Marca.id)
+        .where(Produto.eh_ativo.is_(True), Marca.eh_ativo.is_(True))
+        .order_by(
+            Produto.categoria_id,
+            Produto.nome,
+            ImagemProduto.eh_principal.desc(),
+            ImagemProduto.ordem,
+            ImagemProduto.id,
+        )
+    )
+    imagens: dict[int, ImagemPublica] = {}
+    for categoria_id, arquivo, texto in linhas.all():
+        imagens.setdefault(
+            categoria_id,
+            ImagemPublica(url=f"/imagens/produtos/{arquivo}", texto_alternativo=texto),
+        )
+    return imagens
 
 
 async def obter_vitrine(db: AsyncSession) -> Vitrine:

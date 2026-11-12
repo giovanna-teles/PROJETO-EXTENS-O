@@ -81,8 +81,8 @@ function AreaTexto({
 
 function Secao({ id, titulo, children }: { id: string; titulo: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="space-y-3 rounded-xl bg-white p-4 shadow-sm">
-      <h2 id={id} className="text-xl font-bold text-primaria-900">
+    <section aria-labelledby={id} className="space-y-3 rounded-xl bg-white p-5 shadow-sm">
+      <h2 id={id} className="text-lg font-semibold text-slate-900">
         {titulo}
       </h2>
       {children}

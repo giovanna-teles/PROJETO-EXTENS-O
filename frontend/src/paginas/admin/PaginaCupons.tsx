@@ -88,7 +88,7 @@ function FormularioCupom({
     <form
       aria-label={inicial ? "Editar cupom" : "Novo cupom"}
       onSubmit={enviar}
-      className="space-y-4 rounded-xl bg-white p-4 shadow-sm"
+      className="space-y-4 rounded-xl bg-white p-5 shadow-sm"
     >
       {erro && (
         <Alerta tipo="erro" focar>
@@ -249,7 +249,10 @@ export function PaginaCupons() {
   return (
     <section aria-labelledby="titulo-cupons" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 id="titulo-cupons" className="text-3xl font-bold text-primaria-900">
+        <h1
+          id="titulo-cupons"
+          className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[1.75rem]"
+        >
           Cupons
         </h1>
         {!editando && <Botao onClick={() => setEditando("novo")}>Novo cupom</Botao>}
@@ -274,7 +277,7 @@ export function PaginaCupons() {
           <div className="overflow-x-auto rounded-xl bg-white shadow-sm">
             <table className="w-full text-left text-sm">
               <caption className="sr-only">Cupons cadastrados</caption>
-              <thead className="bg-slate-100 text-slate-700">
+              <thead className="bg-slate-50 text-slate-600">
                 <tr>
                   <th scope="col" className="px-3 py-3">
                     Código

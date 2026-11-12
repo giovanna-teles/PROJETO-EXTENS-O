@@ -57,12 +57,14 @@ export function PaginaBackup() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold text-primaria-900">Backup</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[1.75rem]">
+        Backup
+      </h1>
       <section
-        className="space-y-3 rounded-xl bg-white p-4 shadow-sm"
+        className="space-y-3 rounded-xl bg-white p-5 shadow-sm"
         aria-labelledby="titulo-como"
       >
-        <h2 id="titulo-como" className="text-xl font-bold text-primaria-900">
+        <h2 id="titulo-como" className="text-lg font-semibold text-slate-900">
           Como funciona
         </h2>
         <ul className="list-disc space-y-1 pl-5 text-slate-800">
@@ -104,7 +106,7 @@ export function PaginaBackup() {
         </Alerta>
       )}
       <section aria-labelledby="titulo-lista-backups" className="space-y-3">
-        <h2 id="titulo-lista-backups" className="text-xl font-bold text-primaria-900">
+        <h2 id="titulo-lista-backups" className="text-lg font-semibold text-slate-900">
           Backups existentes
         </h2>
         {carregando && <Carregando />}
@@ -116,7 +118,7 @@ export function PaginaBackup() {
           <div className="overflow-x-auto rounded-xl bg-white shadow-sm">
             <table className="w-full text-left">
               <caption className="sr-only">Backups existentes</caption>
-              <thead className="bg-slate-100 text-sm text-slate-700">
+              <thead className="bg-slate-50 text-slate-600">
                 <tr>
                   <th scope="col" className="px-4 py-3">
                     Data

@@ -58,9 +58,9 @@ function ConfiguracoesGerais({ inicial }: { inicial: ConfiguracoesLoja }) {
     <form
       aria-label="Configurações da loja"
       onSubmit={salvar}
-      className="space-y-4 rounded-xl bg-white p-4 shadow-sm"
+      className="space-y-4 rounded-xl bg-white p-5 shadow-sm"
     >
-      <h2 className="text-xl font-bold text-primaria-900">Regras da loja</h2>
+      <h2 className="text-lg font-semibold text-slate-900">Regras da loja</h2>
       {mensagem && (
         <Alerta tipo={mensagem.tipo} focar={mensagem.tipo === "erro"}>
           {mensagem.texto}
@@ -163,9 +163,9 @@ function FormasPagamento({ inicial }: { inicial: ConfiguracoesPagamento }) {
       aria-label="Formas de pagamento"
       onSubmit={salvar}
       noValidate
-      className="space-y-4 rounded-xl bg-white p-4 shadow-sm"
+      className="space-y-4 rounded-xl bg-white p-5 shadow-sm"
     >
-      <h2 className="text-xl font-bold text-primaria-900">Formas de pagamento</h2>
+      <h2 className="text-lg font-semibold text-slate-900">Formas de pagamento</h2>
       {mensagem && (
         <Alerta tipo={mensagem.tipo} focar={mensagem.tipo === "erro"}>
           {mensagem.texto}
@@ -333,9 +333,9 @@ function TabelaFrete({ inicial }: { inicial: FaixaFrete[] }) {
   return (
     <section
       aria-labelledby="titulo-tabela-frete"
-      className="space-y-3 rounded-xl bg-white p-4 shadow-sm"
+      className="space-y-3 rounded-xl bg-white p-5 shadow-sm"
     >
-      <h2 id="titulo-tabela-frete" className="text-xl font-bold text-primaria-900">
+      <h2 id="titulo-tabela-frete" className="text-lg font-semibold text-slate-900">
         Tabela de frete própria
       </h2>
       <p className="text-sm text-slate-700">
@@ -346,7 +346,7 @@ function TabelaFrete({ inicial }: { inicial: FaixaFrete[] }) {
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] text-left text-sm">
           <caption className="sr-only">Faixas de frete</caption>
-          <thead className="bg-slate-100 text-slate-700">
+          <thead className="bg-slate-50 text-slate-600">
             <tr>
               <th scope="col" className="px-2 py-2">
                 Serviço
@@ -417,7 +417,9 @@ export function PaginaConfiguracoes() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold text-primaria-900">Configurações</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[1.75rem]">
+        Configurações
+      </h1>
       {erro && <Alerta tipo="erro">{erro}</Alerta>}
       {!pronto ? (
         <Carregando />

@@ -9,8 +9,9 @@ interface PropsCampo extends ComponentProps<"input"> {
 }
 
 export const CLASSE_ENTRADA =
-  "w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-slate-900 shadow-sm " +
-  "focus:border-primaria-600 focus:ring-2 focus:ring-primaria-100 " +
+  "w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-[15px] text-slate-900 shadow-xs " +
+  "transition-colors placeholder:text-slate-500 hover:border-slate-400 " +
+  "focus:border-primaria-600 focus:ring-4 focus:ring-primaria-100 focus:outline-none " +
   "aria-[invalid=true]:border-perigo-700 disabled:bg-slate-100 read-only:bg-slate-100";
 
 /**
@@ -27,7 +28,7 @@ export function Campo({ rotulo, erro, dica, obrigatorio, id, className, ...props
 
   return (
     <div className={className}>
-      <label htmlFor={idCampo} className="mb-1 block font-semibold text-slate-800">
+      <label htmlFor={idCampo} className="mb-1.5 block text-sm font-medium text-slate-700">
         {rotulo}
         {obrigatorio && (
           <span className="text-perigo-700" aria-hidden="true">

@@ -9,7 +9,7 @@ export function Paginacao({ pagina, totalPaginas, total, aoMudar }: PropsPaginac
   return (
     <nav
       aria-label="Paginação"
-      className="mt-4 flex flex-wrap items-center justify-between gap-3 text-slate-700"
+      className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600"
     >
       <p>
         {total} registro(s) · página {pagina} de {totalPaginas}
@@ -17,7 +17,7 @@ export function Paginacao({ pagina, totalPaginas, total, aoMudar }: PropsPaginac
       <div className="flex gap-2">
         <button
           type="button"
-          className="rounded-lg border border-slate-400 bg-white px-4 py-2 font-semibold disabled:opacity-50"
+          className="rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-800 shadow-xs hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
           disabled={pagina <= 1}
           onClick={() => aoMudar(pagina - 1)}
         >
@@ -25,7 +25,7 @@ export function Paginacao({ pagina, totalPaginas, total, aoMudar }: PropsPaginac
         </button>
         <button
           type="button"
-          className="rounded-lg border border-slate-400 bg-white px-4 py-2 font-semibold disabled:opacity-50"
+          className="rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-800 shadow-xs hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
           disabled={pagina >= totalPaginas}
           onClick={() => aoMudar(pagina + 1)}
         >

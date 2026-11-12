@@ -125,9 +125,9 @@ function FormularioEndereco({
       noValidate
       onSubmit={handleSubmit(enviar)}
       aria-label={inicial ? "Editar endereço" : "Novo endereço"}
-      className="space-y-4 rounded-xl bg-white p-4 shadow-sm"
+      className="space-y-4 rounded-xl bg-white p-5 shadow-sm"
     >
-      <h3 className="text-lg font-bold text-primaria-900">
+      <h3 className="text-base font-semibold text-slate-900">
         {inicial ? "Editar endereço" : "Novo endereço"}
       </h3>
       {erroGeral && (
@@ -253,7 +253,7 @@ function CartaoEndereco({
   };
 
   return (
-    <li className="rounded-xl bg-white p-4 shadow-sm">
+    <li className="rounded-xl bg-white p-5 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <h3 className="font-bold text-primaria-900">{titulo}</h3>
         {endereco.eh_principal && (
@@ -348,7 +348,7 @@ export function SecaoEnderecos() {
   return (
     <section aria-labelledby="titulo-enderecos" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="titulo-enderecos" className="text-xl font-bold text-primaria-900">
+        <h2 id="titulo-enderecos" className="text-lg font-semibold text-slate-900">
           Endereços de entrega
         </h2>
         {!editando && (

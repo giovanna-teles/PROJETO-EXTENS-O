@@ -313,7 +313,10 @@ export function PaginaPedidoAdmin() {
       </Link>
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 id="titulo-pedido" className="text-3xl font-bold text-primaria-900">
+          <h1
+            id="titulo-pedido"
+            className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[1.75rem]"
+          >
             Pedido {pedido.numero}
           </h1>
           <p className="text-slate-700">Feito em {formatarDataHora(pedido.criado_em)}</p>
@@ -323,8 +326,8 @@ export function PaginaPedidoAdmin() {
 
       <div className="grid gap-6 xl:grid-cols-3">
         <div className="space-y-6 xl:col-span-2">
-          <section aria-labelledby="titulo-acoes" className="rounded-xl bg-white p-4 shadow-sm">
-            <h2 id="titulo-acoes" className="mb-3 text-xl font-bold text-primaria-900">
+          <section aria-labelledby="titulo-acoes" className="rounded-xl bg-white p-5 shadow-sm">
+            <h2 id="titulo-acoes" className="mb-3 text-lg font-semibold text-slate-900">
               Ações
             </h2>
             <div className="space-y-3">
@@ -340,9 +343,9 @@ export function PaginaPedidoAdmin() {
 
           <section
             aria-labelledby="titulo-pagamento"
-            className="space-y-2 rounded-xl bg-white p-4 shadow-sm"
+            className="space-y-2 rounded-xl bg-white p-5 shadow-sm"
           >
-            <h2 id="titulo-pagamento" className="text-xl font-bold text-primaria-900">
+            <h2 id="titulo-pagamento" className="text-lg font-semibold text-slate-900">
               Pagamento
             </h2>
             <p>
@@ -379,14 +382,14 @@ export function PaginaPedidoAdmin() {
             )}
           </section>
 
-          <section aria-labelledby="titulo-itens" className="rounded-xl bg-white p-4 shadow-sm">
-            <h2 id="titulo-itens" className="mb-3 text-xl font-bold text-primaria-900">
+          <section aria-labelledby="titulo-itens" className="rounded-xl bg-white p-5 shadow-sm">
+            <h2 id="titulo-itens" className="mb-3 text-lg font-semibold text-slate-900">
               Itens
             </h2>
             <ItensPedido pedido={pedido} />
           </section>
 
-          <section aria-labelledby="titulo-obs" className="rounded-xl bg-white p-4 shadow-sm">
+          <section aria-labelledby="titulo-obs" className="rounded-xl bg-white p-5 shadow-sm">
             <h2 id="titulo-obs" className="sr-only">
               Observação interna
             </h2>
@@ -395,8 +398,8 @@ export function PaginaPedidoAdmin() {
         </div>
 
         <aside className="h-fit space-y-6">
-          <section aria-labelledby="titulo-cliente" className="rounded-xl bg-white p-4 shadow-sm">
-            <h2 id="titulo-cliente" className="mb-2 text-xl font-bold text-primaria-900">
+          <section aria-labelledby="titulo-cliente" className="rounded-xl bg-white p-5 shadow-sm">
+            <h2 id="titulo-cliente" className="mb-2 text-lg font-semibold text-slate-900">
               Cliente
             </h2>
             <p>
@@ -413,20 +416,20 @@ export function PaginaPedidoAdmin() {
             <p className="text-sm break-all">{pedido.cliente.email}</p>
             <p className="text-sm">{formatarTelefone(pedido.cliente.telefone)}</p>
           </section>
-          <section aria-labelledby="titulo-entrega" className="rounded-xl bg-white p-4 shadow-sm">
-            <h2 id="titulo-entrega" className="mb-2 text-xl font-bold text-primaria-900">
+          <section aria-labelledby="titulo-entrega" className="rounded-xl bg-white p-5 shadow-sm">
+            <h2 id="titulo-entrega" className="mb-2 text-lg font-semibold text-slate-900">
               Entrega
             </h2>
             <EnderecoEntrega pedido={pedido} />
           </section>
-          <section aria-labelledby="titulo-valores" className="rounded-xl bg-white p-4 shadow-sm">
-            <h2 id="titulo-valores" className="mb-2 text-xl font-bold text-primaria-900">
+          <section aria-labelledby="titulo-valores" className="rounded-xl bg-white p-5 shadow-sm">
+            <h2 id="titulo-valores" className="mb-2 text-lg font-semibold text-slate-900">
               Valores
             </h2>
             <ValoresPedido pedido={pedido} />
           </section>
-          <section aria-labelledby="titulo-historico" className="rounded-xl bg-white p-4 shadow-sm">
-            <h2 id="titulo-historico" className="mb-3 text-xl font-bold text-primaria-900">
+          <section aria-labelledby="titulo-historico" className="rounded-xl bg-white p-5 shadow-sm">
+            <h2 id="titulo-historico" className="mb-3 text-lg font-semibold text-slate-900">
               Histórico
             </h2>
             <LinhaDoTempo historico={pedido.historico} />

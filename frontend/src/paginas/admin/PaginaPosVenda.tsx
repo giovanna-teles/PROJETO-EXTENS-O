@@ -23,8 +23,8 @@ function EstornosPendentes() {
     [],
   );
   return (
-    <section aria-labelledby="titulo-estornos" className="rounded-xl bg-white p-4 shadow-sm">
-      <h2 id="titulo-estornos" className="mb-3 text-xl font-bold text-primaria-900">
+    <section aria-labelledby="titulo-estornos" className="rounded-xl bg-white p-5 shadow-sm">
+      <h2 id="titulo-estornos" className="mb-3 text-lg font-semibold text-slate-900">
         Estornos a fazer
       </h2>
       {carregando && <Carregando />}
@@ -73,18 +73,20 @@ export function PaginaPosVenda() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold text-primaria-900">Pós-venda</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[1.75rem]">
+        Pós-venda
+      </h1>
       <EstornosPendentes />
 
       <section aria-labelledby="titulo-devolucoes" className="space-y-4">
-        <h2 id="titulo-devolucoes" className="text-xl font-bold text-primaria-900">
+        <h2 id="titulo-devolucoes" className="text-lg font-semibold text-slate-900">
           Devoluções
         </h2>
         <form
           role="search"
           aria-label="Filtrar devoluções"
           onSubmit={filtrar}
-          className="flex flex-wrap items-end gap-4 rounded-xl bg-white p-4 shadow-sm"
+          className="flex flex-wrap items-end gap-4 rounded-xl bg-white p-5 shadow-sm"
         >
           <CampoSelecao
             rotulo="Situação"
@@ -112,7 +114,7 @@ export function PaginaPosVenda() {
               <div className="overflow-x-auto rounded-xl bg-white shadow-sm">
                 <table className="w-full text-left">
                   <caption className="sr-only">Lista de devoluções</caption>
-                  <thead className="bg-slate-100 text-sm text-slate-700">
+                  <thead className="bg-slate-50 text-slate-600">
                     <tr>
                       <th scope="col" className="px-4 py-3">
                         Nº

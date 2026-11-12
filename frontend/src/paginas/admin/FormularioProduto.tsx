@@ -210,8 +210,8 @@ const MAPA_CAMPOS_API: Record<string, keyof DadosFormulario> = {
 
 function Grupo({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <fieldset className="rounded-xl bg-white p-4 shadow-sm">
-      <legend className="px-1 text-lg font-bold text-primaria-900">{titulo}</legend>
+    <fieldset className="rounded-xl bg-white p-5 shadow-sm">
+      <legend className="px-1 text-base font-semibold text-slate-900">{titulo}</legend>
       <div className="mt-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{children}</div>
     </fieldset>
   );

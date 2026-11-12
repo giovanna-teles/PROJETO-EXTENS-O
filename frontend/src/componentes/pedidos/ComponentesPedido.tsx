@@ -5,20 +5,20 @@ import type { EventoHistorico, Pedido, StatusPedido } from "../../servicos/pedid
 import { formatarCep, formatarDataHora, formatarMoeda } from "../../utilitarios/formatacao";
 
 const CORES_STATUS: Record<StatusPedido, string> = {
-  AGUARDANDO_PAGAMENTO: "bg-secundaria-100 text-slate-900",
-  PAGO: "bg-sucesso-100 text-sucesso-700",
-  EM_SEPARACAO: "bg-primaria-50 text-primaria-900",
-  ENVIADO: "bg-primaria-50 text-primaria-900",
-  ENTREGUE: "bg-sucesso-100 text-sucesso-700",
-  CANCELADO: "bg-red-100 text-perigo-700",
-  DEVOLVIDO: "bg-slate-200 text-slate-800",
+  AGUARDANDO_PAGAMENTO: "bg-amber-50 text-amber-900 ring-amber-200",
+  PAGO: "bg-green-50 text-green-800 ring-green-200",
+  EM_SEPARACAO: "bg-primaria-50 text-primaria-800 ring-primaria-200",
+  ENVIADO: "bg-sky-50 text-sky-900 ring-sky-200",
+  ENTREGUE: "bg-green-50 text-green-800 ring-green-200",
+  CANCELADO: "bg-red-50 text-red-800 ring-red-200",
+  DEVOLVIDO: "bg-slate-100 text-slate-700 ring-slate-300",
 };
 
 /** Etiqueta de status — o texto sempre acompanha a cor (não depende só da cor). */
 export function EtiquetaStatus({ status }: { status: StatusPedido }) {
   return (
     <span
-      className={`inline-block rounded-full px-3 py-1 text-sm font-semibold whitespace-nowrap ${CORES_STATUS[status]}`}
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ring-1 ring-inset ${CORES_STATUS[status]}`}
     >
       {NOMES_STATUS_PEDIDO[status]}
     </span>
@@ -55,7 +55,7 @@ function Linha({
 }) {
   return (
     <div
-      className={`flex justify-between gap-4 py-1 ${destaque ? "border-t border-slate-200 pt-3 text-lg font-bold text-primaria-900" : ""}`}
+      className={`flex justify-between gap-4 py-1 ${destaque ? "border-t border-slate-200 pt-3 text-base font-semibold text-slate-900" : ""}`}
     >
       <dt>{rotulo}</dt>
       <dd className="whitespace-nowrap">{valor}</dd>
@@ -100,7 +100,7 @@ export function ItensPedido({ pedido }: { pedido: Pedido }) {
     <div className="overflow-x-auto">
       <table className="w-full text-left">
         <caption className="sr-only">Itens do pedido</caption>
-        <thead className="bg-slate-100 text-sm text-slate-700">
+        <thead className="bg-slate-50 text-slate-600">
           <tr>
             <th scope="col" className="px-3 py-2">
               Produto

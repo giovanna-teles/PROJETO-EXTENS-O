@@ -11,6 +11,7 @@ from httpx import AsyncClient
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.compartilhado.datas import hoje_local
 from app.integracoes.envio import EtiquetaGerada, Rastreio
 from app.integracoes.nfe.simulado import gerar_xml
 from app.modulos.estoque.modelos import MovimentacaoEstoque
@@ -457,7 +458,7 @@ class TestDevolucoes:
             url,
             json={
                 "tipo": "DEFEITO", "motivo": "A correia rachou no primeiro uso.",
-                "data_constatacao": agora_utc().date().isoformat(), "chave_pix": CHAVE_PIX,
+                "data_constatacao": hoje_local().isoformat(), "chave_pix": CHAVE_PIX,
                 "itens": [{"item_pedido_id": item_id, "quantidade": 1}],
             },
         )  # fmt: skip
@@ -513,7 +514,7 @@ class TestDevolucoes:
         vencido = await cliente_pf.post(url, json=corpo)
         assert vencido.json()["erro"]["codigo"] == "PRAZO_DEVOLUCAO_ENCERRADO"
 
-        defeito = {**corpo, "tipo": "DEFEITO", "data_constatacao": agora_utc().date().isoformat()}
+        defeito = {**corpo, "tipo": "DEFEITO", "data_constatacao": hoje_local().isoformat()}
         solicitada = (await cliente_pf.post(url, json=defeito)).json()
         devolucao_id = solicitada["posvenda"]["devolucoes"][0]["id"]
         assert solicitada["posvenda"]["itens_devolviveis"] == []

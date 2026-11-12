@@ -61,7 +61,7 @@ function TabelaRelatorio({ relatorio }: { relatorio: Relatorio }) {
         >
           <table className="w-full text-left text-sm">
             <caption className="sr-only">{relatorio.titulo}</caption>
-            <thead className="bg-slate-100 text-slate-700">
+            <thead className="bg-slate-50 text-slate-600">
               <tr>
                 {relatorio.colunas.map((c) => (
                   <th
@@ -142,9 +142,9 @@ function PlanilhaProdutos() {
   return (
     <section
       aria-labelledby="titulo-planilha"
-      className="space-y-4 rounded-xl bg-white p-4 shadow-sm"
+      className="space-y-4 rounded-xl bg-white p-5 shadow-sm"
     >
-      <h2 id="titulo-planilha" className="text-xl font-bold text-primaria-900">
+      <h2 id="titulo-planilha" className="text-lg font-semibold text-slate-900">
         Planilha de produtos
       </h2>
       <p className="text-slate-700">
@@ -251,13 +251,15 @@ export function PaginaRelatorios() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold text-primaria-900">Relatórios</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[1.75rem]">
+        Relatórios
+      </h1>
       {catalogo.erro && <Alerta tipo="erro">{catalogo.erro}</Alerta>}
       {catalogo.dados && (
         <form
           aria-label="Escolher relatório"
           onSubmit={aplicar}
-          className="grid gap-4 rounded-xl bg-white p-4 shadow-sm md:grid-cols-5 md:items-end"
+          className="grid gap-4 rounded-xl bg-white p-5 shadow-sm md:grid-cols-5 md:items-end"
         >
           <CampoSelecao
             key={`rel-${codigo}`}

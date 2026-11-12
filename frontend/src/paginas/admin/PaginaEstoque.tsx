@@ -25,10 +25,12 @@ export function PaginaEstoque() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold text-primaria-900">Estoque</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[1.75rem]">
+        Estoque
+      </h1>
 
-      <section aria-labelledby="titulo-alertas" className="rounded-xl bg-white p-4 shadow-sm">
-        <h2 id="titulo-alertas" className="text-xl font-bold text-primaria-900">
+      <section aria-labelledby="titulo-alertas" className="rounded-xl bg-white p-5 shadow-sm">
+        <h2 id="titulo-alertas" className="text-lg font-semibold text-slate-900">
           Abaixo do estoque mínimo
         </h2>
         {alertas.carregando && <Carregando />}
@@ -55,9 +57,9 @@ export function PaginaEstoque() {
           ))}
       </section>
 
-      <section aria-labelledby="titulo-movimentacoes" className="rounded-xl bg-white p-4 shadow-sm">
+      <section aria-labelledby="titulo-movimentacoes" className="rounded-xl bg-white p-5 shadow-sm">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 id="titulo-movimentacoes" className="text-xl font-bold text-primaria-900">
+          <h2 id="titulo-movimentacoes" className="text-lg font-semibold text-slate-900">
             Movimentações
           </h2>
           <CampoSelecao
@@ -87,7 +89,7 @@ export function PaginaEstoque() {
             <div className="mt-3 overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <caption className="sr-only">Histórico de movimentações de estoque</caption>
-                <thead className="bg-slate-100 text-slate-700">
+                <thead className="bg-slate-50 text-slate-600">
                   <tr>
                     <th scope="col" className="px-3 py-2">
                       Data

@@ -354,6 +354,7 @@ class CategoriaVitrine(EsquemaSaida):
     slug: str
     descricao: str | None
     quantidade_produtos: int
+    imagem: ImagemPublica | None = None  # foto de um produto da categoria (vitrine)
 
 
 class Vitrine(EsquemaSaida):

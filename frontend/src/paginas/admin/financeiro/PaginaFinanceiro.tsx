@@ -19,7 +19,9 @@ export function PaginaFinanceiro() {
   useTituloPagina(`Financeiro — ${ABAS.find((a) => a.id === aba)?.rotulo}`);
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold text-primaria-900">Financeiro</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[1.75rem]">
+        Financeiro
+      </h1>
       <nav aria-label="Seções do financeiro">
         <ul className="flex flex-wrap gap-2">
           {ABAS.map((a) => (

@@ -54,7 +54,7 @@ export function SimuladorFrete({ itens }: { itens: ItemPedido[] }) {
   };
 
   return (
-    <section aria-labelledby="titulo-frete" className="rounded-xl bg-white p-4 shadow-sm">
+    <section aria-labelledby="titulo-frete" className="rounded-xl bg-white p-5 shadow-sm">
       <h2 id="titulo-frete" className="font-bold text-primaria-900">
         Calcular frete e prazo
       </h2>

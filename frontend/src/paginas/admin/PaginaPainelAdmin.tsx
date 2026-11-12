@@ -60,12 +60,15 @@ export function PaginaPainelAdmin() {
 
   return (
     <section aria-labelledby="titulo-painel">
-      <h1 id="titulo-painel" className="text-3xl font-bold text-primaria-900">
+      <h1
+        id="titulo-painel"
+        className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[1.75rem]"
+      >
         Painel administrativo
       </h1>
-      <p className="mt-1 text-slate-700">Bem-vindo(a), {usuario?.nome}.</p>
+      <p className="mt-1 text-slate-600">Bem-vindo(a), {usuario?.nome}.</p>
       {aguardandoConferencia > 0 && (
-        <p className="mt-4 rounded-lg border-l-4 border-secundaria-500 bg-secundaria-100 px-4 py-3 text-slate-900">
+        <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-slate-900">
           <strong>{aguardandoConferencia} pagamento(s)</strong> com comprovante aguardando sua
           conferência.{" "}
           <Link to="/admin/pedidos?em_analise=1" className="font-semibold underline">
@@ -74,7 +77,7 @@ export function PaginaPainelAdmin() {
         </p>
       )}
       {(devolucoesSolicitadas > 0 || estornosPendentes > 0) && (
-        <p className="mt-4 rounded-lg border-l-4 border-secundaria-500 bg-secundaria-100 px-4 py-3 text-slate-900">
+        <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-slate-900">
           {devolucoesSolicitadas > 0 && (
             <>
               <strong>{devolucoesSolicitadas} devolução(ões)</strong> aguardando análise.{" "}
@@ -91,7 +94,7 @@ export function PaginaPainelAdmin() {
         </p>
       )}
       {emailsFalhos > 0 && (
-        <p className="mt-4 rounded-lg border-l-4 border-perigo-700 bg-red-50 px-4 py-3 text-red-900">
+        <p className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
           <strong>{emailsFalhos} e-mail(s)</strong> não puderam ser enviados.{" "}
           <Link to="/admin/emails?status=FALHOU" className="font-semibold underline">
             Ver e-mails
@@ -99,7 +102,7 @@ export function PaginaPainelAdmin() {
         </p>
       )}
       {quantidadeAlertas > 0 && (
-        <p className="mt-4 rounded-lg border-l-4 border-perigo-700 bg-red-50 px-4 py-3 text-red-900">
+        <p className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
           <strong>{quantidadeAlertas} produto(s)</strong> abaixo do estoque mínimo.{" "}
           <Link to="/admin/estoque" className="font-semibold underline">
             Ver estoque
@@ -112,10 +115,18 @@ export function PaginaPainelAdmin() {
           <li key={atalho.para}>
             <Link
               to={atalho.para}
-              className="block h-full rounded-xl border-t-4 border-secundaria-400 bg-white p-6 shadow-sm hover:shadow-md"
+              className="group block h-full rounded-xl bg-white p-6 shadow-sm transition-all hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md"
             >
-              <span className="block text-lg font-bold text-primaria-700">{atalho.titulo}</span>
-              <span className="mt-1 block text-slate-700">{atalho.texto}</span>
+              <span className="flex items-center justify-between text-base font-semibold text-slate-900">
+                {atalho.titulo}
+                <span
+                  aria-hidden="true"
+                  className="text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-primaria-600"
+                >
+                  →
+                </span>
+              </span>
+              <span className="mt-1 block text-sm text-slate-600">{atalho.texto}</span>
             </Link>
           </li>
         ))}

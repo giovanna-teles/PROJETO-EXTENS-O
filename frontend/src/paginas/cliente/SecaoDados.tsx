@@ -95,10 +95,10 @@ export function SecaoDados() {
 
   return (
     <section aria-labelledby="titulo-dados">
-      <h2 id="titulo-dados" className="text-xl font-bold text-primaria-900">
+      <h2 id="titulo-dados" className="text-lg font-semibold text-slate-900">
         Meus dados
       </h2>
-      <dl className="mt-4 grid gap-3 rounded-xl bg-white p-4 shadow-sm sm:grid-cols-3">
+      <dl className="mt-4 grid gap-3 rounded-xl bg-white p-5 shadow-sm sm:grid-cols-3">
         <div>
           <dt className="text-sm text-slate-600">E-mail</dt>
           <dd className="font-semibold break-all">{perfil.email}</dd>

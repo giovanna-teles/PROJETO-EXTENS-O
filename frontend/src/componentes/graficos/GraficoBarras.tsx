@@ -19,7 +19,7 @@ export interface PontoGrafico {
 const ALTURA = 220;
 const MARGEM = { topo: 24, direita: 8, base: 28, esquerda: 64 };
 const BARRA_MAXIMA = 24;
-const COR = "#1e4fd8"; // primária da marca — passou no validador (contraste ≥ 3:1)
+const COR = "#1f3d7a"; // primária da marca (azul-marinho) — contraste 10.9:1 com o fundo branco
 const GRADE = "#e2e8f0";
 const TEXTO_SECUNDARIO = "#475569";
 

@@ -30,6 +30,7 @@ import { SecaoPrivacidade } from "./paginas/cliente/SecaoPrivacidade";
 import { SecaoSeguranca } from "./paginas/cliente/SecaoSeguranca";
 import { PaginaCadastro } from "./paginas/publico/PaginaCadastro";
 import { PaginaConfirmarEmail } from "./paginas/publico/PaginaConfirmarEmail";
+import { PaginaCreditosImagens } from "./paginas/publico/PaginaCreditosImagens";
 import { PaginaCatalogo } from "./paginas/publico/PaginaCatalogo";
 import { PaginaEntrar } from "./paginas/publico/PaginaEntrar";
 import { PaginaEsqueciSenha } from "./paginas/publico/PaginaEsqueciSenha";
@@ -69,6 +70,7 @@ export function App() {
         <Route path="termos-de-uso" element={<PaginaTermos />} />
         <Route path="politica-de-privacidade" element={<PaginaPrivacidade />} />
         <Route path="trocas-e-devolucoes" element={<PaginaTrocasDevolucoes />} />
+        <Route path="creditos-das-imagens" element={<PaginaCreditosImagens />} />
 
         <Route
           path="minha-conta"

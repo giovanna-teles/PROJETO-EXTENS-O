@@ -90,11 +90,13 @@ export function PaginaCheckout() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="text-3xl font-bold text-primaria-900">Finalizar compra</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[1.75rem]">
+        Finalizar compra
+      </h1>
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          <section aria-labelledby="titulo-endereco" className="rounded-xl bg-white p-4 shadow-sm">
-            <h2 id="titulo-endereco" className="text-xl font-bold text-primaria-900">
+          <section aria-labelledby="titulo-endereco" className="rounded-xl bg-white p-5 shadow-sm">
+            <h2 id="titulo-endereco" className="text-lg font-semibold text-slate-900">
               1. Endereço de entrega
             </h2>
             {resumo.enderecos.length === 0 ? (
@@ -145,8 +147,8 @@ export function PaginaCheckout() {
             )}
           </section>
 
-          <section aria-labelledby="titulo-entrega" className="rounded-xl bg-white p-4 shadow-sm">
-            <h2 id="titulo-entrega" className="text-xl font-bold text-primaria-900">
+          <section aria-labelledby="titulo-entrega" className="rounded-xl bg-white p-5 shadow-sm">
+            <h2 id="titulo-entrega" className="text-lg font-semibold text-slate-900">
               2. Forma de entrega
             </h2>
             {resumo.opcoes_frete.length === 0 ? (
@@ -184,8 +186,8 @@ export function PaginaCheckout() {
             )}
           </section>
 
-          <section aria-labelledby="titulo-pagamento" className="rounded-xl bg-white p-4 shadow-sm">
-            <h2 id="titulo-pagamento" className="text-xl font-bold text-primaria-900">
+          <section aria-labelledby="titulo-pagamento" className="rounded-xl bg-white p-5 shadow-sm">
+            <h2 id="titulo-pagamento" className="text-lg font-semibold text-slate-900">
               3. Forma de pagamento
             </h2>
             {resumo.formas_pagamento.length === 0 ? (
@@ -222,8 +224,8 @@ export function PaginaCheckout() {
             )}
           </section>
 
-          <section aria-labelledby="titulo-revisao" className="rounded-xl bg-white p-4 shadow-sm">
-            <h2 id="titulo-revisao" className="text-xl font-bold text-primaria-900">
+          <section aria-labelledby="titulo-revisao" className="rounded-xl bg-white p-5 shadow-sm">
+            <h2 id="titulo-revisao" className="text-lg font-semibold text-slate-900">
               4. Revisão dos itens
             </h2>
             <ul className="mt-3 divide-y divide-slate-200">
@@ -252,9 +254,9 @@ export function PaginaCheckout() {
 
         <aside
           aria-labelledby="titulo-total"
-          className="h-fit space-y-4 rounded-xl bg-white p-4 shadow-sm"
+          className="h-fit space-y-4 rounded-xl bg-white p-5 shadow-sm"
         >
-          <h2 id="titulo-total" className="text-xl font-bold text-primaria-900">
+          <h2 id="titulo-total" className="text-lg font-semibold text-slate-900">
             Resumo do pedido
           </h2>
           <ResumoValores
