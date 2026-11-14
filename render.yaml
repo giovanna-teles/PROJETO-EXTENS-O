@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: extensao-backend
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install uv && uv sync --frozen --no-dev
+    startCommand: uv run --frozen --no-dev alembic upgrade head && uv run --frozen --no-dev uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    plan: free
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: AMBIENTE
+        value: producao
+      - key: NIVEL_LOG
+        value: INFO
+      - key: URL_PUBLICA
+        sync: false
+      - key: CHAVE_CRIPTOGRAFIA
+        sync: false
+      - key: PROVEDOR_EMAIL
+        value: smtp
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_USUARIO
+        sync: false
+      - key: SMTP_SENHA
+        sync: false
+      - key: EMAIL_REMETENTE
+        sync: false
