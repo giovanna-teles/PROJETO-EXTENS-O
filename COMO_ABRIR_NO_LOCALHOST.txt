@@ -7,7 +7,7 @@ um de cada vez, apertando Enter no final de cada linha.
 
 1) ENTRAR NA PASTA DO PROJETO (sempre, antes de tudo)
 -----------------------------------------------------
-cd "C:\Users\giovanna.teles_netbr\Documents\EXTENSÃO"
+cd "C:\Users\giovanna\Documents\EXTENSÃO"
 
 
 2) SÓ NA PRIMEIRA VEZ NESTE COMPUTADOR
