@@ -16,4 +16,4 @@ COPY backend/ backend/
 COPY --from=front /app/frontend/dist frontend/dist
 ENV PATH="/app/backend/.venv/bin:$PATH"
 WORKDIR /app/backend
-CMD ["sh", "-c", "alembic upgrade head && (python -m scripts.popular_dados_demo || true) && (python -m scripts.criar_admin --nome \"$ADMIN_NOME\" --email \"$ADMIN_EMAIL\" || true) && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh", "-c", "alembic upgrade head && (python -m scripts.popular_dados_demo || true) && (python -m scripts.anexar_fotos_demo || true) && (python -m scripts.criar_admin --nome \"$ADMIN_NOME\" --email \"$ADMIN_EMAIL\" || true) && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
