@@ -1,0 +1,120 @@
+ELICIBELTS — COMO ABRIR O PROJETO NO LOCALHOST
+==============================================
+
+Todos os comandos são digitados no PowerShell (menu Iniciar > "PowerShell"),
+um de cada vez, apertando Enter no final de cada linha.
+
+
+1) ENTRAR NA PASTA DO PROJETO (sempre, antes de tudo)
+-----------------------------------------------------
+cd "C:\Users\giovanna.teles_netbr\Documents\EXTENSÃO"
+
+
+2) SÓ NA PRIMEIRA VEZ NESTE COMPUTADOR
+--------------------------------------
+Instala as dependências e cria o banco de dados:
+
+powershell -ExecutionPolicy Bypass -File scripts\instalar.ps1
+
+Cria o administrador (o terminal pede a senha e mostra a chave do 2FA para
+cadastrar no aplicativo autenticador do celular — guarde os códigos de recuperação):
+
+cd backend
+python -m uv run python -m scripts.criar_admin --nome "Seu Nome" --email seu-email@empresa.com.br
+cd ..
+
+Opcional — catálogo, frete e pagamentos de DEMONSTRAÇÃO (dados fictícios):
+
+cd backend
+python -m uv run python -m scripts.popular_dados_demo
+cd ..
+
+
+3) ABRIR A LOJA (todo dia)
+--------------------------
+powershell -ExecutionPolicy Bypass -File scripts\iniciar.ps1
+
+Abrem duas janelas (a API e o site). Espere uns segundos e acesse no navegador:
+
+   Loja .................. http://localhost:5173
+   Área do administrador . http://localhost:5173/admin
+   Documentação da API ... http://localhost:8000/api/docs
+
+Para FECHAR: feche as duas janelas que abriram.
+
+
+4) MODO "PRODUÇÃO" (um único servidor, como ficará no ar)
+---------------------------------------------------------
+powershell -ExecutionPolicy Bypass -File scripts\iniciar.ps1 -Modo producao
+
+   Loja ...... http://localhost:8000
+
+
+5) E-MAILS EM TESTE
+-------------------
+Enquanto não houver provedor de e-mail configurado, os e-mails NÃO saem do
+computador: ficam gravados na pasta  dados\emails\  (abra o arquivo .html no
+navegador — por exemplo, para clicar no link de confirmação de cadastro).
+
+
+6) RECURSOS SIMULADOS (só para testar; sem valor fiscal)
+--------------------------------------------------------
+O arquivo  .env  (na pasta do projeto) liga NF-e, etiquetas e Pix automático
+SIMULADOS. Ele já existe neste computador com estas linhas:
+
+   GATEWAY_PAGAMENTO=simulado
+   WEBHOOK_SEGREDO=(valor gerado automaticamente — não compartilhe)
+   PROVEDOR_NFE=simulado
+   ETIQUETAS_SIMULADAS=true
+   GERADOR_2FA_TESTE=true   (botão "Gerar código de teste" no login do admin —
+                            dispensa o app do celular; só funciona neste computador)
+
+Antes de vender de verdade, essas linhas devem ser removidas (veja o README).
+
+
+7) RODAR TODOS OS TESTES (obrigatório antes de cada entrega)
+------------------------------------------------------------
+powershell -ExecutionPolicy Bypass -File scripts\testar_tudo.ps1
+
+Leva cerca de 12 minutos. Deixe o notebook NA TOMADA e SEM entrar em suspensão
+enquanto roda (a suspensão interrompe os testes no navegador).
+
+
+8) BACKUP
+---------
+O backup é automático (todo dia, na primeira vez que a loja abre) e fica em
+dados\backups\ por 30 dias. Copie essa pasta para outro disco ou para a nuvem.
+
+Fazer um backup agora (também dá pela tela: Admin > Backup):
+powershell -ExecutionPolicy Bypass -File scripts\backup.ps1
+
+Ver os backups:
+powershell -ExecutionPolicy Bypass -File scripts\backup.ps1 -Listar
+
+RESTAURAR (feche a loja antes — feche as janelas abertas pelo passo 3):
+powershell -ExecutionPolicy Bypass -File scripts\restaurar_backup.ps1 -Arquivo dados\backups\NOME-DO-ARQUIVO.zip
+
+O sistema guarda o estado atual num backup de segurança antes de restaurar.
+
+
+9) HTTPS NO COMPUTADOR (opcional)
+---------------------------------
+powershell -ExecutionPolicy Bypass -File scripts\iniciar.ps1 -Modo producao -Https
+
+Acesse https://localhost:8000 . O navegador avisa que a conexão "não é particular"
+porque o certificado é local: clique em "Avançado" > "Continuar".
+
+
+10) COLOCAR NO AR DE VERDADE
+----------------------------
+Siga o checklist do arquivo docs\11-go-live.md e o manual docs\10-manual-do-administrador.md.
+
+
+SE ALGO DER ERRO
+----------------
+- "python não é reconhecido" ou "npm não é reconhecido": feche e abra o
+  PowerShell de novo (o Windows atualiza o PATH só em janelas novas).
+- "a execução de scripts foi desabilitada": use sempre o comando com
+  "powershell -ExecutionPolicy Bypass -File ..." como nos exemplos acima.
+- A porta 5173 ou 8000 já está em uso: a loja provavelmente já está aberta em
+  outra janela — feche as janelas antigas e rode o passo 3 de novo.

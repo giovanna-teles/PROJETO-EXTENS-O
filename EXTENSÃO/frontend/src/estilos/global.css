@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+/*
+ * Identidade visual Elicibelts — linha "executiva" (azul-marinho + dourado sóbrio).
+ * Todas as combinações de texto foram escolhidas para contraste WCAG AA (>= 4.5:1):
+ *  - primaria-600 (#1F3D7A) sobre branco: 10.9:1
+ *  - primaria-700 (#172E5C) sobre branco: 13.6:1
+ *  - secundaria-700 (#7A5C0A) sobre branco: 6.1:1 (dourado usado como TEXTO)
+ *  - secundaria-400 (#D4A72C) recebe SEMPRE texto escuro por cima (slate-900: 9.0:1)
+ *  - sucesso-700 (#15803D) sobre branco: 5.0:1  (o verde #16A34A só é usado em ícones/fundos)
+ */
+@theme {
+  --color-primaria-50: #f3f6fb;
+  --color-primaria-100: #e1e8f4;
+  --color-primaria-200: #c3d0e7;
+  --color-primaria-600: #1f3d7a;
+  --color-primaria-700: #172e5c;
+  --color-primaria-800: #12244a;
+  --color-primaria-900: #0c1a36;
+  --color-primaria-950: #081226;
+
+  --color-secundaria-100: #f8f0d8;
+  --color-secundaria-400: #d4a72c;
+  --color-secundaria-500: #b88f1c;
+  --color-secundaria-700: #7a5c0a;
+
+  --color-sucesso-100: #dcfce7;
+  --color-sucesso-500: #16a34a;
+  --color-sucesso-700: #15803d;
+
+  --color-perigo-700: #b91c1c;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-titulo: "Inter", ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+
+  --shadow-xs: 0 1px 2px 0 rgb(15 23 42 / 0.04);
+  --shadow-sm: 0 1px 2px 0 rgb(15 23 42 / 0.05), 0 1px 3px 0 rgb(15 23 42 / 0.04);
+  --shadow-md: 0 4px 12px -2px rgb(15 23 42 / 0.08), 0 2px 4px -2px rgb(15 23 42 / 0.05);
+  --shadow-lg: 0 12px 32px -8px rgb(15 23 42 / 0.14);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-[#f6f7f9] font-sans text-[15px] leading-relaxed text-slate-800 antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-titulo tracking-tight;
+  }
+
+  /* Cartões brancos ganham um contorno fino — o visual "clean" sem sombras pesadas. */
+  .bg-white.shadow-sm,
+  .bg-white.shadow-md {
+    @apply border border-slate-200/80;
+  }
+
+  /* Tabelas: cabeçalho discreto, linhas com respiro e destaque suave ao passar o mouse. */
+  table {
+    @apply border-collapse;
+  }
+  thead th {
+    @apply text-xs font-semibold tracking-wider text-slate-600 uppercase;
+  }
+  thead tr {
+    @apply border-b border-slate-200 bg-slate-50;
+  }
+  tbody tr {
+    @apply transition-colors hover:bg-slate-50/70;
+  }
+
+  /* Links sublinhados com mais elegância (continuam sublinhados — WCAG 1.4.1). */
+  a.underline,
+  button.underline {
+    @apply decoration-1 underline-offset-4 hover:decoration-2;
+  }
+
+  ::selection {
+    @apply bg-primaria-100 text-primaria-900;
+  }
+
+  /* Foco sempre visível para quem navega pelo teclado (WCAG 2.4.7). */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-secundaria-400;
+  }
+
+  /* Respeita quem pediu menos animação no sistema operacional (WCAG 2.3.3). */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
